@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/parts/leg_r.png" id="2_leg_r"]
@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/parts/torso_pockets.png" id="5_torso"]
 [ext_resource type="Texture2D" path="res://assets/sprites/parts/camera.png" id="6_camera"]
 [ext_resource type="Texture2D" path="res://assets/sprites/parts/head.png" id="7_head"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_concrete_01.wav" id="8_step_wav"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cloth_camera_01.wav" id="9_cloth_wav"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_foot"]
 radius = 8.0
@@ -92,9 +94,23 @@ offset = Vector2(28, -151.5)
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_foot")
 
+[node name="FootstepAudio" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(0, -2)
+stream = ExtResource("8_step_wav")
+volume_db = -8.0
+max_distance = 1400.0
+bus = &"SFX"
+
+[node name="ClothAudio" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(0, -90)
+stream = ExtResource("9_cloth_wav")
+volume_db = -19.5
+max_distance = 1200.0
+bus = &"SFX"
+
 [node name="Camera2D" type="Camera2D" parent="."]
-offset = Vector2(0, -245)
-zoom = Vector2(0.56, 0.56)
+offset = Vector2(55, -210)
+zoom = Vector2(0.7, 0.7)
 process_callback = 0
 limit_left = 0
 limit_top = 0
