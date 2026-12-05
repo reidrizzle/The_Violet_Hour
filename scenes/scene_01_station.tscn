@@ -1,0 +1,113 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/scene_01_station.gd" id="1_station_script"]
+[ext_resource type="Texture2D" path="res://Scene/1.jpg" id="2_station_bg"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player_scene"]
+[ext_resource type="Shader" path="res://shaders/wind_foliage.gdshader" id="4_wind_shader"]
+[ext_resource type="Texture2D" path="res://assets/masks/scene_01_wind_mask.png" id="5_wind_mask"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wind"]
+shader = ExtResource("4_wind_shader")
+shader_parameter/wind_mask = ExtResource("5_wind_mask")
+shader_parameter/wind_strength = 0.0016
+shader_parameter/wind_speed = 1.35
+shader_parameter/gust_strength = 0.8
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_side"]
+size = Vector2(100, 300)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_horiz"]
+size = Vector2(2800, 100)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_controls_bg"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.09, 0.07, 0.08, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.58, 0.42, 0.4)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="LabelSettings" id="LabelSettings_controls"]
+font_size = 14
+font_color = Color(0.96, 0.91, 0.82, 0.92)
+
+[node name="Scene01Station" type="Node2D"]
+script = ExtResource("1_station_script")
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -10
+material = SubResource("ShaderMaterial_wind")
+texture = ExtResource("2_station_bg")
+centered = false
+
+[node name="BreezeMotes" type="CPUParticles2D" parent="."]
+z_index = 4
+position = Vector2(1376, 780)
+amount = 24
+lifetime = 9.0
+preprocess = 4.0
+emission_shape = 3
+emission_rect_extents = Vector2(1320, 420)
+direction = Vector2(1, 0.08)
+spread = 16.0
+gravity = Vector2(0, 2)
+initial_velocity_min = 18.0
+initial_velocity_max = 38.0
+scale_amount_min = 2.0
+scale_amount_max = 4.5
+color = Color(0.96, 0.85, 0.56, 0.28)
+
+[node name="PlatformBounds" type="StaticBody2D" parent="."]
+
+[node name="WallLeft" type="CollisionShape2D" parent="PlatformBounds"]
+position = Vector2(52, 1030)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="WallRight" type="CollisionShape2D" parent="PlatformBounds"]
+position = Vector2(2718, 1030)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="WallTop" type="CollisionShape2D" parent="PlatformBounds"]
+position = Vector2(1376, 958)
+shape = SubResource("RectangleShape2D_wall_horiz")
+
+[node name="WallBottom" type="CollisionShape2D" parent="PlatformBounds"]
+position = Vector2(1376, 1102)
+shape = SubResource("RectangleShape2D_wall_horiz")
+
+[node name="Stage" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="Stage" instance=ExtResource("3_player_scene")]
+position = Vector2(560, 1030)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="ControlsMargin" type="MarginContainer" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -54.0
+offset_right = 380.0
+grow_vertical = 0
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="ControlsPanel" type="PanelContainer" parent="HUD/ControlsMargin"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+theme_override_styles/panel = SubResource("StyleBoxFlat_controls_bg")
+
+[node name="ControlsLabel" type="Label" parent="HUD/ControlsMargin/ControlsPanel"]
+layout_mode = 2
+text = "WASD / Arrow Keys : Walk    |    Shift : Brisk Walk"
+label_settings = SubResource("LabelSettings_controls")
