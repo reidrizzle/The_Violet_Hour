@@ -1,0 +1,411 @@
+class_name PlayerController
+extends CharacterBody2D
+## Walkable 2D side-scroller controller for Pun with continuous leg mesh skinning
+## and hands tucked naturally in jacket pockets.
+
+@export_group("Movement")
+@export var walk_speed: float = 185.0
+@export var fast_walk_multiplier: float = 1.5
+@export_range(0.2, 1.0, 0.05) var vertical_speed_ratio: float = 0.45
+@export var acceleration: float = 1850.0
+@export var friction: float = 2250.0
+@export var controls_enabled: bool = true
+
+@export_group("Platform Safety Bounds")
+@export var enforce_walk_bounds: bool = true
+@export var walk_bounds: Rect2 = Rect2(130.0, 1018.0, 2510.0, 24.0)
+
+@export_group("Camera Framing")
+@export var camera_zoom: Vector2 = Vector2(0.7, 0.7)
+@export var camera_look_ahead_x: float = 55.0
+@export var camera_base_offset_y: float = -210.0
+@export var camera_look_smooth: float = 3.5
+
+@export_group("Stride & Animation")
+@export var character_visual_scale: float = 1.0
+@export var stride_cycle_pixels: float = 168.0
+@export var walk_blend_in_speed: float = 9.5
+@export var walk_blend_out_speed: float = 8.5
+@export var torso_forward_lean_deg: float = 1.6
+
+const BASE_BODY_Y: float = -770.0
+const BASE_HEAD_Y: float = -578.0
+const MESH_COLS: int = 4
+const MESH_ROWS: int = 24
+
+const LEG_L_HIP_TEX: Vector2 = Vector2(142.0, 49.0)
+const LEG_R_HIP_TEX: Vector2 = Vector2(108.0, 49.0)
+
+const FOOTSTEP_SOUNDS: Array[AudioStream] = [
+	preload("res://assets/audio/sfx/footstep_concrete_01.wav"),
+	preload("res://assets/audio/sfx/footstep_concrete_02.wav"),
+	preload("res://assets/audio/sfx/footstep_concrete_03.wav"),
+	preload("res://assets/audio/sfx/footstep_concrete_04.wav"),
+]
+const CLOTH_SOUNDS: Array[AudioStream] = [
+	preload("res://assets/audio/sfx/cloth_camera_01.wav"),
+	preload("res://assets/audio/sfx/cloth_camera_02.wav"),
+]
+
+# Keyframe tables over normalized cycle [0.0 .. 1.0]
+const STRIDE_KEYS: Array[float] = [0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0]
+const THIGH_DEG: Array[float] = [-15.0, -8.0, 2.0, 13.0, 12.0, 1.0, -9.0, -16.0, -15.0]
+const SHIN_DEG: Array[float] = [3.0, 10.0, 2.0, 9.0, 19.0, 26.0, 20.0, 8.0, 3.0]
+const WORLD_FOOT_DEG: Array[float] = [-7.0, 0.0, 0.0, 10.0, 15.0, 8.0, 4.0, -5.0, -7.0]
+
+@onready var shadow: Polygon2D = $Shadow
+@onready var footstep_dust: CPUParticles2D = $FootstepDust
+@onready var facing_root: Node2D = $FacingRoot
+@onready var rig_root: Node2D = $FacingRoot/RigRoot
+@onready var body_root: Node2D = $FacingRoot/RigRoot/BodyRoot
+@onready var mesh_leg_l: Polygon2D = $FacingRoot/RigRoot/BodyRoot/MeshLegL
+@onready var mesh_leg_r: Polygon2D = $FacingRoot/RigRoot/BodyRoot/MeshLegR
+@onready var torso_pivot: Node2D = $FacingRoot/RigRoot/BodyRoot/TorsoPivot
+@onready var head_pivot: Node2D = $FacingRoot/RigRoot/BodyRoot/TorsoPivot/HeadPivot
+@onready var camera_pivot: Node2D = $FacingRoot/RigRoot/BodyRoot/TorsoPivot/CameraPivot
+@onready var camera_2d: Camera2D = $Camera2D
+@onready var footstep_audio: AudioStreamPlayer2D = $FootstepAudio
+@onready var cloth_audio: AudioStreamPlayer2D = $ClothAudio
+
+var _audio_rng := RandomNumberGenerator.new()
+var _last_step_sound_idx: int = -1
+var _footstep_count: int = 0
+
+var _stride_phase: float = 0.0
+var _idle_time: float = 0.0
+var _walk_blend: float = 0.0
+var _smooth_speed: float = 0.0
+var _step_l_ready: bool = true
+var _step_r_ready: bool = true
+var _cam_offset_x: float = 55.0
+var is_moving: bool = false
+var facing_right: bool = true
+
+var _leg_l_verts: PackedVector2Array
+var _leg_r_verts: PackedVector2Array
+var _leg_l_size: Vector2 = Vector2.ZERO
+var _leg_r_size: Vector2 = Vector2.ZERO
+var _current_leg_l_pose: Vector3 = Vector3.ZERO
+var _current_leg_r_pose: Vector3 = Vector3.ZERO
+
+
+func _ready() -> void:
+	_audio_rng.randomize()
+	if rig_root != null:
+		rig_root.scale = Vector2(0.172 * character_visual_scale, 0.172 * character_visual_scale)
+	if shadow != null:
+		shadow.scale = Vector2(character_visual_scale, character_visual_scale)
+	if footstep_dust != null:
+		footstep_dust.scale = Vector2(character_visual_scale, character_visual_scale)
+	_clamp_to_safe_bounds()
+	_init_leg_mesh(mesh_leg_l, LEG_L_HIP_TEX, true)
+	_init_leg_mesh(mesh_leg_r, LEG_R_HIP_TEX, false)
+	_cam_offset_x = camera_look_ahead_x if facing_right else -camera_look_ahead_x
+	if camera_2d != null:
+		camera_2d.zoom = camera_zoom
+		camera_2d.offset = Vector2.ZERO
+		camera_2d.position = Vector2(_cam_offset_x, camera_base_offset_y)
+
+
+func _physics_process(delta: float) -> void:
+	var input_dir := _get_move_input() if controls_enabled else Vector2.ZERO
+	var speed_mult := fast_walk_multiplier if _is_fast_walk_pressed() else 1.0
+	var target_vel := Vector2(
+		input_dir.x * walk_speed * speed_mult,
+		input_dir.y * walk_speed * vertical_speed_ratio * speed_mult
+	)
+
+	if input_dir != Vector2.ZERO:
+		velocity = velocity.move_toward(target_vel, acceleration * delta)
+		var prev_facing := facing_right
+		if input_dir.x < -0.05:
+			facing_right = false
+		elif input_dir.x > 0.05:
+			facing_right = true
+		if facing_right != prev_facing:
+			facing_root.scale.x = 1.0 if facing_right else -1.0
+			facing_root.reset_physics_interpolation()
+			_play_cloth_rustle()
+	else:
+		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+
+	move_and_slide()
+	_clamp_to_safe_bounds()
+
+	if camera_2d != null:
+		var target_ahead := camera_look_ahead_x if facing_right else -camera_look_ahead_x
+		_cam_offset_x = lerpf(_cam_offset_x, target_ahead, minf(1.0, delta * camera_look_smooth))
+		camera_2d.position = Vector2(_cam_offset_x, camera_base_offset_y)
+
+
+func _process(delta: float) -> void:
+	_update_rig_animation(delta)
+
+
+func _init_leg_mesh(poly: Polygon2D, hip_tex: Vector2, is_left: bool) -> void:
+	if poly == null or poly.texture == null:
+		return
+	var tex_size := poly.texture.get_size()
+	var uvs := PackedVector2Array()
+	var verts := PackedVector2Array()
+	var indices: Array = []
+
+	for iy in range(MESH_ROWS + 1):
+		var v := float(iy) / float(MESH_ROWS)
+		var ty := v * tex_size.y
+		for ix in range(MESH_COLS + 1):
+			var u := float(ix) / float(MESH_COLS)
+			var tx := u * tex_size.x
+			uvs.append(Vector2(tx, ty))
+			verts.append(Vector2(tx - hip_tex.x, ty - hip_tex.y))
+
+	var stride_cols := MESH_COLS + 1
+	for iy in range(MESH_ROWS):
+		for ix in range(MESH_COLS):
+			var i0 := iy * stride_cols + ix
+			var i1 := i0 + 1
+			var i2 := i0 + stride_cols + 1
+			var i3 := i0 + stride_cols
+			indices.append(PackedInt32Array([i0, i1, i2]))
+			indices.append(PackedInt32Array([i0, i2, i3]))
+
+	poly.uv = uvs
+	poly.polygons = indices
+	poly.polygon = verts
+
+	if is_left:
+		_leg_l_verts = verts
+		_leg_l_size = tex_size
+	else:
+		_leg_r_verts = verts
+		_leg_r_size = tex_size
+
+
+func _get_move_input() -> Vector2:
+	var dir := Vector2.ZERO
+	if InputMap.has_action("move_left") and InputMap.has_action("move_right"):
+		dir.x = Input.get_axis("move_left", "move_right")
+	else:
+		dir.x = Input.get_axis("ui_left", "ui_right")
+
+	if InputMap.has_action("move_up") and InputMap.has_action("move_down"):
+		dir.y = Input.get_axis("move_up", "move_down")
+	else:
+		dir.y = Input.get_axis("ui_up", "ui_down")
+
+	if dir.length() > 1.0:
+		dir = dir.normalized()
+	return dir
+
+
+func _is_fast_walk_pressed() -> bool:
+	if InputMap.has_action("move_fast"):
+		return Input.is_action_pressed("move_fast")
+	return Input.is_key_pressed(KEY_SHIFT)
+
+
+func _clamp_to_safe_bounds() -> void:
+	if not enforce_walk_bounds:
+		return
+	var min_x := walk_bounds.position.x
+	var max_x := walk_bounds.position.x + walk_bounds.size.x
+	var min_y := walk_bounds.position.y
+	var max_y := walk_bounds.position.y + walk_bounds.size.y
+	var clamped_x := clampf(global_position.x, min_x, max_x)
+	var clamped_y := clampf(global_position.y, min_y, max_y)
+	if not is_equal_approx(clamped_x, global_position.x):
+		velocity.x = 0.0
+	if not is_equal_approx(clamped_y, global_position.y):
+		velocity.y = 0.0
+	global_position = Vector2(clamped_x, clamped_y)
+
+
+func _update_rig_animation(delta: float) -> void:
+	var raw_speed := velocity.length()
+	_smooth_speed = lerpf(_smooth_speed, raw_speed, minf(1.0, delta * 14.0))
+	is_moving = raw_speed > 8.0
+
+	if is_moving:
+		_walk_blend = minf(1.0, _walk_blend + delta * walk_blend_in_speed)
+		var effective_speed := maxf(_smooth_speed, walk_speed * 0.65)
+		var prev_phase := _stride_phase
+		_stride_phase = fposmod(_stride_phase + (effective_speed / maxf(stride_cycle_pixels, 1.0)) * delta, 1.0)
+		_check_footstep_dust(prev_phase, _stride_phase)
+	else:
+		_walk_blend = maxf(0.0, _walk_blend - delta * walk_blend_out_speed)
+		_idle_time += delta * 1.8
+
+	if _walk_blend < 0.15:
+		_step_l_ready = true
+		_step_r_ready = true
+
+	var w := _walk_blend
+	var idle_w := 1.0 - w
+	var brisk_ratio := clampf((_smooth_speed - walk_speed) / maxf(walk_speed * (fast_walk_multiplier - 1.0), 1.0), 0.0, 1.0)
+	var stride_amp := 1.0 + 0.16 * brisk_ratio
+
+	var l_pose := _sample_leg(_stride_phase) * w * stride_amp
+	var r_pose := _sample_leg(fposmod(_stride_phase + 0.5, 1.0)) * w * stride_amp
+
+	_current_leg_l_pose = l_pose
+	_current_leg_r_pose = r_pose
+
+	_deform_leg_mesh(mesh_leg_l, _leg_l_verts, _leg_l_size, LEG_L_HIP_TEX, 380.0, 645.0, l_pose)
+	_deform_leg_mesh(mesh_leg_r, _leg_r_verts, _leg_r_size, LEG_R_HIP_TEX, 380.0, 630.0, r_pose)
+
+	var p2 := _stride_phase * TAU
+	var p4 := _stride_phase * TAU * 2.0
+	var smooth_bob := 6.0 + 13.0 * cos(p4) + 4.0 * sin(p4)
+
+	body_root.position.y = BASE_BODY_Y + smooth_bob * w
+	body_root.rotation_degrees = (0.8 * sin(p2)) * w
+
+	var lean := torso_forward_lean_deg + 1.0 * brisk_ratio
+	torso_pivot.rotation_degrees = (lean + 0.7 * sin(p4 - 0.2)) * w + sin(_idle_time * 0.8) * 0.25 * idle_w
+	head_pivot.position.y = BASE_HEAD_Y + (1.8 * sin(p4 - 0.9)) * w + sin(_idle_time - 0.5) * 1.0 * idle_w
+	head_pivot.rotation_degrees = (-1.2 + 0.5 * sin(p4 - 0.8)) * w + sin(_idle_time * 0.7) * 0.3 * idle_w
+	camera_pivot.rotation_degrees = (1.8 * sin(p2 - 0.5) + 0.8 * sin(p4 - 0.7)) * w + sin(_idle_time - 0.8) * 0.4 * idle_w
+
+	var stride_spread := absf(sin(p2)) * w
+	shadow.scale = Vector2((1.0 + stride_spread * 0.10) * character_visual_scale, (1.0 - stride_spread * 0.03) * character_visual_scale)
+
+
+func _deform_leg_mesh(poly: Polygon2D, verts: PackedVector2Array, tex_size: Vector2,
+		hip_tex: Vector2, knee_y: float, ankle_y: float, pose_deg: Vector3) -> void:
+	if poly == null or verts.is_empty():
+		return
+	var r1 := deg_to_rad(pose_deg.x)
+	var r2 := deg_to_rad(pose_deg.x + pose_deg.y)
+	var r3 := deg_to_rad(pose_deg.x + pose_deg.y + pose_deg.z)
+
+	var step_y := tex_size.y / float(MESH_ROWS)
+	var stride_cols := MESH_COLS + 1
+
+	var hip_row_f := hip_tex.y / step_y
+	var spine_x := PackedFloat32Array()
+	var spine_y := PackedFloat32Array()
+	var row_ang := PackedFloat32Array()
+	spine_x.resize(MESH_ROWS + 1)
+	spine_y.resize(MESH_ROWS + 1)
+	row_ang.resize(MESH_ROWS + 1)
+
+	var hip_row := clampi(int(round(hip_row_f)), 0, MESH_ROWS)
+	var anchor_rel := float(hip_row) * step_y - hip_tex.y
+	var a_anchor := _eval_angle_at_y(anchor_rel, knee_y, ankle_y, r1, r2, r3)
+	spine_x[hip_row] = -sin(a_anchor) * anchor_rel
+	spine_y[hip_row] = cos(a_anchor) * anchor_rel
+	row_ang[hip_row] = a_anchor
+
+	for iy in range(hip_row + 1, MESH_ROWS + 1):
+		var rel_prev := float(iy - 1) * step_y - hip_tex.y
+		var rel_mid := rel_prev + step_y * 0.5
+		var a_mid := _eval_angle_at_y(rel_mid, knee_y, ankle_y, r1, r2, r3)
+		spine_x[iy] = spine_x[iy - 1] - sin(a_mid) * step_y
+		spine_y[iy] = spine_y[iy - 1] + cos(a_mid) * step_y
+		row_ang[iy] = _eval_angle_at_y(float(iy) * step_y - hip_tex.y, knee_y, ankle_y, r1, r2, r3)
+
+	for iy in range(hip_row - 1, -1, -1):
+		var rel_next := float(iy + 1) * step_y - hip_tex.y
+		var rel_mid := rel_next - step_y * 0.5
+		var a_mid := _eval_angle_at_y(rel_mid, knee_y, ankle_y, r1, r2, r3)
+		spine_x[iy] = spine_x[iy + 1] + sin(a_mid) * step_y
+		spine_y[iy] = spine_y[iy + 1] - cos(a_mid) * step_y
+		row_ang[iy] = _eval_angle_at_y(float(iy) * step_y - hip_tex.y, knee_y, ankle_y, r1, r2, r3)
+
+	for iy in range(MESH_ROWS + 1):
+		var ang := row_ang[iy]
+		var ca := cos(ang)
+		var sa := sin(ang)
+		var sx := spine_x[iy]
+		var sy := spine_y[iy]
+		var base := iy * stride_cols
+		for ix in range(MESH_COLS + 1):
+			var tx := (float(ix) / float(MESH_COLS)) * tex_size.x
+			var dx := tx - hip_tex.x
+			verts[base + ix] = Vector2(sx + dx * ca, sy + dx * sa)
+
+	poly.polygon = verts
+
+
+func _eval_angle_at_y(rel_y: float, knee_y: float, ankle_y: float, r1: float, r2: float, r3: float) -> float:
+	if rel_y <= 0.0:
+		return r1 * 0.25
+	var w_hip := clampf(rel_y / 85.0, 0.0, 1.0)
+	w_hip = w_hip * w_hip * (3.0 - 2.0 * w_hip)
+
+	var w_knee := clampf((rel_y - (knee_y - 75.0)) / 150.0, 0.0, 1.0)
+	w_knee = w_knee * w_knee * (3.0 - 2.0 * w_knee)
+
+	var w_ankle := clampf((rel_y - (ankle_y - 45.0)) / 80.0, 0.0, 1.0)
+	w_ankle = w_ankle * w_ankle * (3.0 - 2.0 * w_ankle)
+
+	var a := r1 * (0.25 + 0.75 * w_hip)
+	a += (r2 - r1) * w_knee
+	a += (r3 - r2) * w_ankle
+	return a
+
+
+func _sample_leg(t: float) -> Vector3:
+	var idx := 0
+	while idx < 7 and t > STRIDE_KEYS[idx + 1]:
+		idx += 1
+	var span := STRIDE_KEYS[idx + 1] - STRIDE_KEYS[idx]
+	var u := clampf((t - STRIDE_KEYS[idx]) / span, 0.0, 1.0)
+	u = u * u * (3.0 - 2.0 * u)
+
+	var thigh := lerpf(THIGH_DEG[idx], THIGH_DEG[idx + 1], u)
+	var shin := lerpf(SHIN_DEG[idx], SHIN_DEG[idx + 1], u)
+	var world_foot := lerpf(WORLD_FOOT_DEG[idx], WORLD_FOOT_DEG[idx + 1], u)
+	var ankle := world_foot - (thigh + shin)
+	return Vector3(thigh, shin, ankle)
+
+
+func _check_footstep_dust(prev_phase: float, curr_phase: float) -> void:
+	if footstep_dust == null or _walk_blend < 0.35:
+		return
+	var dir_sign := 1.0 if facing_right else -1.0
+	if prev_phase > curr_phase:
+		_step_l_ready = true
+		_step_r_ready = true
+	if _step_l_ready and curr_phase >= 0.04:
+		_step_l_ready = false
+		_emit_dust_at(10.0 * dir_sign, -dir_sign)
+	elif _step_r_ready and curr_phase >= 0.54:
+		_step_r_ready = false
+		_emit_dust_at(10.0 * dir_sign, -dir_sign)
+
+
+func _emit_dust_at(offset_x: float, puff_dir_x: float) -> void:
+	footstep_dust.position = Vector2(offset_x * character_visual_scale, -2.0 * character_visual_scale)
+	footstep_dust.direction = Vector2(puff_dir_x, -0.55)
+	footstep_dust.restart()
+	footstep_dust.emitting = true
+	_play_footstep()
+
+
+func _play_footstep() -> void:
+	if footstep_audio == null or FOOTSTEP_SOUNDS.is_empty():
+		return
+	var idx := _audio_rng.randi_range(0, FOOTSTEP_SOUNDS.size() - 1)
+	if idx == _last_step_sound_idx and FOOTSTEP_SOUNDS.size() > 1:
+		idx = (idx + 1) % FOOTSTEP_SOUNDS.size()
+	_last_step_sound_idx = idx
+
+	var brisk_ratio := clampf((_smooth_speed - walk_speed) / maxf(walk_speed * (fast_walk_multiplier - 1.0), 1.0), 0.0, 1.0)
+	footstep_audio.stream = FOOTSTEP_SOUNDS[idx]
+	footstep_audio.pitch_scale = _audio_rng.randf_range(0.95, 1.05) + 0.05 * brisk_ratio
+	footstep_audio.volume_db = _audio_rng.randf_range(-4.5, -2.8) + 1.8 * brisk_ratio
+	footstep_audio.play()
+
+	_footstep_count += 1
+	if _footstep_count % 3 == 0:
+		_play_cloth_rustle()
+
+
+func _play_cloth_rustle() -> void:
+	if cloth_audio == null or CLOTH_SOUNDS.is_empty() or cloth_audio.playing:
+		return
+	cloth_audio.stream = CLOTH_SOUNDS[_audio_rng.randi_range(0, CLOTH_SOUNDS.size() - 1)]
+	cloth_audio.pitch_scale = _audio_rng.randf_range(0.94, 1.07)
+	cloth_audio.volume_db = _audio_rng.randf_range(-22.5, -19.5)
+	cloth_audio.play()
