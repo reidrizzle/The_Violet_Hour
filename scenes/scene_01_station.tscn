@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=50 format=3]
 
 [ext_resource type="Script" path="res://scripts/scene_01_station.gd" id="1_station_script"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/scene_01_base.png" id="2_station_bg"]
@@ -24,83 +24,86 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/station_bell_breeze.wav" id="23_bell_wav"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/tin_roof_tick_01.wav" id="24_roof_wav"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/distant_train_pass.wav" id="25_train_wav"]
+[ext_resource type="Script" path="res://scripts/inspect_hotspot.gd" id="26_hotspot_script"]
+[ext_resource type="Font" path="res://assets/ui/thai_font.tres" id="27_thai_font"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bell_inspect_chime.wav" id="28_bell_inspect"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_banana_l"]
 shader = ExtResource("4_sway_shader")
-shader_parameter/sway_amount = 3.2
-shader_parameter/sway_speed = 1.05
+shader_parameter/sway_amount = 2.6
+shader_parameter/sway_speed = 0.78
 shader_parameter/phase_offset = 0.0
-shader_parameter/sway_y_amount = 0.08
+shader_parameter/sway_y_amount = 0.11
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_banana_m"]
 shader = ExtResource("4_sway_shader")
-shader_parameter/sway_amount = 3.0
-shader_parameter/sway_speed = 1.12
+shader_parameter/sway_amount = 2.5
+shader_parameter/sway_speed = 0.82
 shader_parameter/phase_offset = 1.4
-shader_parameter/sway_y_amount = 0.08
+shader_parameter/sway_y_amount = 0.11
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_banana_r"]
 shader = ExtResource("4_sway_shader")
-shader_parameter/sway_amount = 3.2
-shader_parameter/sway_speed = 1.08
+shader_parameter/sway_amount = 2.6
+shader_parameter/sway_speed = 0.76
 shader_parameter/phase_offset = 2.6
-shader_parameter/sway_y_amount = 0.08
+shader_parameter/sway_y_amount = 0.11
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_palm"]
 shader = ExtResource("4_sway_shader")
-shader_parameter/sway_amount = 2.8
-shader_parameter/sway_speed = 1.32
+shader_parameter/sway_amount = 2.3
+shader_parameter/sway_speed = 0.92
 shader_parameter/phase_offset = 0.8
-shader_parameter/sway_y_amount = 0.08
+shader_parameter/sway_y_amount = 0.10
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_left"]
 shader = ExtResource("4_sway_shader")
-shader_parameter/sway_amount = 2.4
-shader_parameter/sway_speed = 1.38
+shader_parameter/sway_amount = 1.9
+shader_parameter/sway_speed = 0.98
 shader_parameter/phase_offset = 1.9
-shader_parameter/sway_y_amount = 0.07
+shader_parameter/sway_y_amount = 0.09
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fern"]
 shader = ExtResource("4_sway_shader")
-shader_parameter/sway_amount = 2.5
-shader_parameter/sway_speed = 1.45
+shader_parameter/sway_amount = 2.0
+shader_parameter/sway_speed = 1.02
 shader_parameter/phase_offset = 3.1
-shader_parameter/sway_y_amount = 0.07
+shader_parameter/sway_y_amount = 0.09
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_croton"]
 shader = ExtResource("4_sway_shader")
-shader_parameter/sway_amount = 2.2
-shader_parameter/sway_speed = 1.42
+shader_parameter/sway_amount = 1.8
+shader_parameter/sway_speed = 0.96
 shader_parameter/phase_offset = 2.2
-shader_parameter/sway_y_amount = 0.07
+shader_parameter/sway_y_amount = 0.09
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_right_a"]
 shader = ExtResource("4_sway_shader")
-shader_parameter/sway_amount = 2.3
-shader_parameter/sway_speed = 1.36
+shader_parameter/sway_amount = 1.9
+shader_parameter/sway_speed = 0.95
 shader_parameter/phase_offset = 0.5
-shader_parameter/sway_y_amount = 0.07
+shader_parameter/sway_y_amount = 0.09
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_right_b"]
 shader = ExtResource("4_sway_shader")
-shader_parameter/sway_amount = 2.3
-shader_parameter/sway_speed = 1.48
+shader_parameter/sway_amount = 1.9
+shader_parameter/sway_speed = 1.04
 shader_parameter/phase_offset = 2.9
-shader_parameter/sway_y_amount = 0.07
+shader_parameter/sway_y_amount = 0.09
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_grass_l"]
 shader = ExtResource("4_sway_shader")
-shader_parameter/sway_amount = 2.4
-shader_parameter/sway_speed = 1.65
+shader_parameter/sway_amount = 2.0
+shader_parameter/sway_speed = 1.12
 shader_parameter/phase_offset = 1.1
-shader_parameter/sway_y_amount = 0.1
+shader_parameter/sway_y_amount = 0.12
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_grass_r"]
 shader = ExtResource("4_sway_shader")
-shader_parameter/sway_amount = 2.4
-shader_parameter/sway_speed = 1.68
+shader_parameter/sway_amount = 2.0
+shader_parameter/sway_speed = 1.14
 shader_parameter/phase_offset = 3.8
-shader_parameter/sway_y_amount = 0.1
+shader_parameter/sway_y_amount = 0.12
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
 blend_mode = 1
@@ -119,23 +122,103 @@ shader_parameter/vignette_color = Color(0.05, 0.03, 0.04, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_controls_bg"]
 content_margin_left = 14.0
-content_margin_top = 8.0
+content_margin_top = 7.0
 content_margin_right = 14.0
-content_margin_bottom = 8.0
-bg_color = Color(0.08, 0.06, 0.07, 0.78)
+content_margin_bottom = 7.0
+bg_color = Color(0.06, 0.05, 0.05, 0.84)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.82, 0.65, 0.45, 0.42)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+border_color = Color(0.80, 0.70, 0.56, 0.38)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="LabelSettings" id="LabelSettings_controls"]
+font = ExtResource("27_thai_font")
 font_size = 14
-font_color = Color(0.96, 0.91, 0.82, 0.94)
+font_color = Color(0.95, 0.91, 0.84, 0.96)
+outline_size = 2
+outline_color = Color(0.03, 0.02, 0.02, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt_bg"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.06, 0.05, 0.05, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.74, 0.58, 0.55)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keycap_bg"]
+content_margin_left = 6.0
+content_margin_top = 1.0
+content_margin_right = 6.0
+content_margin_bottom = 1.0
+bg_color = Color(0.14, 0.11, 0.10, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.84, 0.70, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt_key"]
+font = ExtResource("27_thai_font")
+font_size = 13
+font_color = Color(0.98, 0.94, 0.86, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt_text"]
+font = ExtResource("27_thai_font")
+font_size = 15
+font_color = Color(0.96, 0.93, 0.87, 1)
+outline_size = 2
+outline_color = Color(0.03, 0.02, 0.02, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_obs_bg"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.04, 0.04, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.71, 0.55, 0.45)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="LabelSettings" id="LabelSettings_obs_speaker"]
+font = ExtResource("27_thai_font")
+font_size = 14
+font_color = Color(0.92, 0.78, 0.52, 0.96)
+
+[sub_resource type="LabelSettings" id="LabelSettings_obs_line"]
+font = ExtResource("27_thai_font")
+font_size = 18
+font_color = Color(0.97, 0.95, 0.90, 1)
+outline_size = 2
+outline_color = Color(0.03, 0.02, 0.02, 0.95)
+
+[sub_resource type="LabelSettings" id="LabelSettings_obs_hint"]
+font = ExtResource("27_thai_font")
+font_size = 13
+font_color = Color(0.84, 0.76, 0.62, 0.90)
 
 [node name="Scene01Station" type="Node2D"]
 script = ExtResource("1_station_script")
@@ -239,42 +322,47 @@ centered = false
 z_index = -5
 material = SubResource("CanvasItemMaterial_add")
 
+[node name="BeamLeftHouse" type="Polygon2D" parent="Sunbeams"]
+use_parent_material = true
+color = Color(1, 0.83, 0.54, 0.032)
+polygon = PackedVector2Array(1180, 410, 1320, 410, 1140, 1050, 930, 1050)
+
 [node name="BeamLeft" type="Polygon2D" parent="Sunbeams"]
 use_parent_material = true
-color = Color(1, 0.84, 0.56, 0.028)
+color = Color(1, 0.85, 0.56, 0.04)
 polygon = PackedVector2Array(1380, 410, 1500, 410, 1340, 1050, 1120, 1050)
 
 [node name="BeamCenter" type="Polygon2D" parent="Sunbeams"]
 use_parent_material = true
-color = Color(1, 0.86, 0.58, 0.036)
+color = Color(1, 0.86, 0.58, 0.048)
 polygon = PackedVector2Array(1550, 410, 1740, 410, 1780, 1050, 1480, 1050)
 
 [node name="BeamRight" type="Polygon2D" parent="Sunbeams"]
 use_parent_material = true
-color = Color(1, 0.82, 0.52, 0.025)
+color = Color(1, 0.82, 0.52, 0.036)
 polygon = PackedVector2Array(1770, 410, 1910, 410, 2120, 1050, 1860, 1050)
 
 [node name="BreezeMotes" type="CPUParticles2D" parent="."]
 z_index = 4
 position = Vector2(1376, 780)
-amount = 28
-lifetime = 9.0
-preprocess = 4.0
+amount = 38
+lifetime = 11.0
+preprocess = 5.0
 emission_shape = 3
 emission_rect_extents = Vector2(1320, 420)
-direction = Vector2(1, 0.08)
-spread = 16.0
-gravity = Vector2(0, 2)
-initial_velocity_min = 18.0
-initial_velocity_max = 38.0
-scale_amount_min = 2.0
-scale_amount_max = 4.5
-color = Color(0.98, 0.87, 0.58, 0.32)
+direction = Vector2(1, 0.05)
+spread = 18.0
+gravity = Vector2(0, 1.2)
+initial_velocity_min = 10.0
+initial_velocity_max = 24.0
+scale_amount_min = 1.5
+scale_amount_max = 3.2
+color = Color(1, 0.9, 0.62, 0.44)
 
 [node name="PlatformBounds" type="StaticBody2D" parent="."]
 
 [node name="WallLeft" type="CollisionShape2D" parent="PlatformBounds"]
-position = Vector2(52, 1030)
+position = Vector2(40, 1030)
 shape = SubResource("RectangleShape2D_wall_side")
 
 [node name="WallRight" type="CollisionShape2D" parent="PlatformBounds"]
@@ -294,6 +382,7 @@ y_sort_enabled = true
 
 [node name="Player" parent="Stage" instance=ExtResource("3_player_scene")]
 position = Vector2(560, 1030)
+walk_bounds = Rect2(95, 1018, 2545, 24)
 
 [node name="AudioAmbience" type="Node2D" parent="."]
 
@@ -332,6 +421,101 @@ stream = ExtResource("25_train_wav")
 volume_db = -18.5
 bus = &"Ambience"
 
+[node name="UIInteractPlayer" type="AudioStreamPlayer" parent="AudioAmbience"]
+volume_db = -10.0
+bus = &"SFX"
+
+[node name="HotspotSFXPlayer" type="AudioStreamPlayer2D" parent="AudioAmbience"]
+volume_db = -9.0
+max_distance = 1600.0
+bus = &"SFX"
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="DoorEnterInterior" type="Node2D" parent="Interactables"]
+position = Vector2(125, 1025)
+script = ExtResource("26_hotspot_script")
+hotspot_id = "door_enter_interior"
+prompt_label = "เข้าไปในสถานี"
+interaction_radius = 120.0
+prompt_offset = Vector2(20, -320)
+target_scene_path = "res://scenes/scene_01_station_interior.tscn"
+target_spawn_pos = Vector2(290, 1405)
+
+[node name="StationBuilding" type="Node2D" parent="Interactables"]
+position = Vector2(415, 1025)
+script = ExtResource("26_hotspot_script")
+hotspot_id = "station_building"
+prompt_label = "ดูอาคารสถานี"
+interaction_radius = 115.0
+prompt_offset = Vector2(0, -230)
+observation_lines = PackedStringArray("สถานีตลิ่งชันยังคงเงียบเหมือนเดิม... แสงแดดบ่ายส่องผนังไม้เก่าจนซีด", "ห้าปีที่แล้วผมนั่งรถไฟผ่านที่นี่ไปกรุงเทพฯ โดยไม่ได้ลงมา... วันนี้เพิ่งได้กลับมาเหยียบชานชาลาอีกครั้ง")
+
+[node name="StationBell" type="Node2D" parent="Interactables"]
+position = Vector2(1375, 1025)
+script = ExtResource("26_hotspot_script")
+hotspot_id = "station_bell"
+prompt_label = "ดูระฆังสถานี"
+interaction_radius = 125.0
+prompt_offset = Vector2(75, -410)
+observation_lines = PackedStringArray("ระฆังทองเหลืองแขวนอยู่ตรงเสาเหล็กกลางชานชาลา เสียงยังก้องเบาๆ เวลามือไปโดน", "กลิ่นสนิมกับฝุ่นแดดบ่ายทำให้รู้ว่าเวลาที่นี่แทบไม่เคยเปลี่ยนไปเลย")
+inspect_sfx = ExtResource("28_bell_inspect")
+
+[node name="BenchAndSign" type="Node2D" parent="Interactables"]
+position = Vector2(1935, 1025)
+script = ExtResource("26_hotspot_script")
+hotspot_id = "bench_sign"
+prompt_label = "ดูป้ายสถานีและม้านั่ง"
+interaction_radius = 165.0
+prompt_offset = Vector2(0, -245)
+observation_lines = PackedStringArray("'สถานีตลิ่งชัน' — ป้ายชื่อสถานียังตั้งอยู่ตรงหน้าม้านั่งไม้ตัวเดิม", "ผมสะพายกล้องฟิล์มติดตัวกลับมาด้วย แต่ยังมีอีกฟิล์มม้วนเก่าที่ยังไม่ได้ล้าง...")
+
+[node name="PayphoneBooth" type="Node2D" parent="Interactables"]
+position = Vector2(2565, 1025)
+script = ExtResource("26_hotspot_script")
+hotspot_id = "payphone_booth"
+prompt_label = "ดูตู้โทรศัพท์"
+interaction_radius = 140.0
+prompt_offset = Vector2(0, -255)
+observation_lines = PackedStringArray("ตู้โทรศัพท์สาธารณะสีแดงข้างรั้วสถานี หูโทรศัพท์ยังแขวนอยู่เงียบๆ", "แสงบ่ายส่องผ่านเสาไฟเข้ามาทางนี้... ได้เวลาเดินเข้าไปในซอยร้าน 'ณีโฟโต้' แล้ว")
+
+[node name="WorldPrompt" type="Node2D" parent="."]
+visible = false
+z_index = 20
+scale = Vector2(1.38, 1.38)
+
+[node name="PromptPanel" type="PanelContainer" parent="WorldPrompt"]
+offset_left = -80.0
+offset_top = -18.0
+offset_right = 80.0
+offset_bottom = 18.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_prompt_bg")
+
+[node name="Margin" type="MarginContainer" parent="WorldPrompt/PromptPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="WorldPrompt/PromptPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="KeyBadge" type="PanelContainer" parent="WorldPrompt/PromptPanel/Margin/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keycap_bg")
+
+[node name="KeyLabel" type="Label" parent="WorldPrompt/PromptPanel/Margin/Row/KeyBadge"]
+layout_mode = 2
+text = "E"
+label_settings = SubResource("LabelSettings_prompt_key")
+
+[node name="PromptTextLabel" type="Label" parent="WorldPrompt/PromptPanel/Margin/Row"]
+layout_mode = 2
+text = "สำรวจ"
+label_settings = SubResource("LabelSettings_prompt_text")
+
 [node name="AtmosphereLayer" type="CanvasLayer" parent="."]
 layer = 5
 
@@ -352,7 +536,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_top = -54.0
-offset_right = 380.0
+offset_right = 460.0
 grow_vertical = 0
 theme_override_constants/margin_left = 18
 theme_override_constants/margin_bottom = 16
@@ -365,5 +549,48 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_controls_bg")
 
 [node name="ControlsLabel" type="Label" parent="HUD/ControlsMargin/ControlsPanel"]
 layout_mode = 2
-text = "A / D : Walk    |    W / S : Depth    |    Shift : Brisk Walk"
+text = "[A / D] เดิน   [W / S] ขึ้น-ลง   [Shift] เดินไว   [E] สำรวจ"
 label_settings = SubResource("LabelSettings_controls")
+
+[node name="ObservationLayer" type="CanvasLayer" parent="."]
+layer = 12
+
+[node name="ObservationBox" type="PanelContainer" parent="ObservationLayer"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -146.0
+offset_right = 360.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_obs_bg")
+
+[node name="Margin" type="MarginContainer" parent="ObservationLayer/ObservationBox"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="ObservationLayer/ObservationBox/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SpeakerLabel" type="Label" parent="ObservationLayer/ObservationBox/Margin/VBox"]
+layout_mode = 2
+text = "ปั้น"
+label_settings = SubResource("LabelSettings_obs_speaker")
+
+[node name="LineLabel" type="Label" parent="ObservationLayer/ObservationBox/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+text = ""
+label_settings = SubResource("LabelSettings_obs_line")
+autowrap_mode = 3
+
+[node name="ContinueHint" type="Label" parent="ObservationLayer/ObservationBox/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "[E] อ่านต่อ"
+label_settings = SubResource("LabelSettings_obs_hint")

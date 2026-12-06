@@ -109,13 +109,13 @@ max_distance = 1200.0
 bus = &"SFX"
 
 [node name="Camera2D" type="Camera2D" parent="."]
-offset = Vector2(55, -210)
+position = Vector2(55, -210)
 zoom = Vector2(0.7, 0.7)
 process_callback = 0
 limit_left = 0
 limit_top = 0
 limit_right = 2752
 limit_bottom = 1536
-limit_smoothed = true
+limit_smoothed = false
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0

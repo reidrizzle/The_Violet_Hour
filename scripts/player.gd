@@ -4,26 +4,29 @@ extends CharacterBody2D
 ## and hands tucked naturally in jacket pockets.
 
 @export_group("Movement")
-@export var walk_speed: float = 205.0
-@export var fast_walk_multiplier: float = 1.55
+@export var walk_speed: float = 185.0
+@export var fast_walk_multiplier: float = 1.5
 @export_range(0.2, 1.0, 0.05) var vertical_speed_ratio: float = 0.45
-@export var acceleration: float = 1500.0
-@export var friction: float = 1750.0
+@export var acceleration: float = 1850.0
+@export var friction: float = 2250.0
+@export var controls_enabled: bool = true
 
 @export_group("Platform Safety Bounds")
 @export var enforce_walk_bounds: bool = true
 @export var walk_bounds: Rect2 = Rect2(130.0, 1018.0, 2510.0, 24.0)
 
 @export_group("Camera Framing")
+@export var camera_zoom: Vector2 = Vector2(0.7, 0.7)
 @export var camera_look_ahead_x: float = 55.0
 @export var camera_base_offset_y: float = -210.0
 @export var camera_look_smooth: float = 3.5
 
 @export_group("Stride & Animation")
-@export var stride_cycle_pixels: float = 245.0
-@export var walk_blend_in_speed: float = 8.5
-@export var walk_blend_out_speed: float = 7.5
-@export var torso_forward_lean_deg: float = 2.2
+@export var character_visual_scale: float = 1.0
+@export var stride_cycle_pixels: float = 168.0
+@export var walk_blend_in_speed: float = 9.5
+@export var walk_blend_out_speed: float = 8.5
+@export var torso_forward_lean_deg: float = 1.6
 
 const BASE_BODY_Y: float = -770.0
 const BASE_HEAD_Y: float = -578.0
@@ -53,6 +56,7 @@ const WORLD_FOOT_DEG: Array[float] = [-7.0, 0.0, 0.0, 10.0, 15.0, 8.0, 4.0, -5.0
 @onready var shadow: Polygon2D = $Shadow
 @onready var footstep_dust: CPUParticles2D = $FootstepDust
 @onready var facing_root: Node2D = $FacingRoot
+@onready var rig_root: Node2D = $FacingRoot/RigRoot
 @onready var body_root: Node2D = $FacingRoot/RigRoot/BodyRoot
 @onready var mesh_leg_l: Polygon2D = $FacingRoot/RigRoot/BodyRoot/MeshLegL
 @onready var mesh_leg_r: Polygon2D = $FacingRoot/RigRoot/BodyRoot/MeshLegR
@@ -87,16 +91,24 @@ var _current_leg_r_pose: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	_audio_rng.randomize()
+	if rig_root != null:
+		rig_root.scale = Vector2(0.172 * character_visual_scale, 0.172 * character_visual_scale)
+	if shadow != null:
+		shadow.scale = Vector2(character_visual_scale, character_visual_scale)
+	if footstep_dust != null:
+		footstep_dust.scale = Vector2(character_visual_scale, character_visual_scale)
 	_clamp_to_safe_bounds()
 	_init_leg_mesh(mesh_leg_l, LEG_L_HIP_TEX, true)
 	_init_leg_mesh(mesh_leg_r, LEG_R_HIP_TEX, false)
 	_cam_offset_x = camera_look_ahead_x if facing_right else -camera_look_ahead_x
 	if camera_2d != null:
-		camera_2d.offset = Vector2(_cam_offset_x, camera_base_offset_y)
+		camera_2d.zoom = camera_zoom
+		camera_2d.offset = Vector2.ZERO
+		camera_2d.position = Vector2(_cam_offset_x, camera_base_offset_y)
 
 
 func _physics_process(delta: float) -> void:
-	var input_dir := _get_move_input()
+	var input_dir := _get_move_input() if controls_enabled else Vector2.ZERO
 	var speed_mult := fast_walk_multiplier if _is_fast_walk_pressed() else 1.0
 	var target_vel := Vector2(
 		input_dir.x * walk_speed * speed_mult,
@@ -123,7 +135,7 @@ func _physics_process(delta: float) -> void:
 	if camera_2d != null:
 		var target_ahead := camera_look_ahead_x if facing_right else -camera_look_ahead_x
 		_cam_offset_x = lerpf(_cam_offset_x, target_ahead, minf(1.0, delta * camera_look_smooth))
-		camera_2d.offset = Vector2(_cam_offset_x, camera_base_offset_y)
+		camera_2d.position = Vector2(_cam_offset_x, camera_base_offset_y)
 
 
 func _process(delta: float) -> void:
@@ -255,7 +267,7 @@ func _update_rig_animation(delta: float) -> void:
 	camera_pivot.rotation_degrees = (1.8 * sin(p2 - 0.5) + 0.8 * sin(p4 - 0.7)) * w + sin(_idle_time - 0.8) * 0.4 * idle_w
 
 	var stride_spread := absf(sin(p2)) * w
-	shadow.scale = Vector2(1.0 + stride_spread * 0.10, 1.0 - stride_spread * 0.03)
+	shadow.scale = Vector2((1.0 + stride_spread * 0.10) * character_visual_scale, (1.0 - stride_spread * 0.03) * character_visual_scale)
 
 
 func _deform_leg_mesh(poly: Polygon2D, verts: PackedVector2Array, tex_size: Vector2,
@@ -355,16 +367,16 @@ func _check_footstep_dust(prev_phase: float, curr_phase: float) -> void:
 	if prev_phase > curr_phase:
 		_step_l_ready = true
 		_step_r_ready = true
-	if _step_l_ready and curr_phase >= 0.06:
+	if _step_l_ready and curr_phase >= 0.04:
 		_step_l_ready = false
 		_emit_dust_at(10.0 * dir_sign, -dir_sign)
-	elif _step_r_ready and curr_phase >= 0.56:
+	elif _step_r_ready and curr_phase >= 0.54:
 		_step_r_ready = false
 		_emit_dust_at(10.0 * dir_sign, -dir_sign)
 
 
 func _emit_dust_at(offset_x: float, puff_dir_x: float) -> void:
-	footstep_dust.position = Vector2(offset_x, -2.0)
+	footstep_dust.position = Vector2(offset_x * character_visual_scale, -2.0 * character_visual_scale)
 	footstep_dust.direction = Vector2(puff_dir_x, -0.55)
 	footstep_dust.restart()
 	footstep_dust.emitting = true
@@ -381,8 +393,8 @@ func _play_footstep() -> void:
 
 	var brisk_ratio := clampf((_smooth_speed - walk_speed) / maxf(walk_speed * (fast_walk_multiplier - 1.0), 1.0), 0.0, 1.0)
 	footstep_audio.stream = FOOTSTEP_SOUNDS[idx]
-	footstep_audio.pitch_scale = _audio_rng.randf_range(0.93, 1.05) + 0.06 * brisk_ratio
-	footstep_audio.volume_db = _audio_rng.randf_range(-9.0, -7.2) + 1.8 * brisk_ratio
+	footstep_audio.pitch_scale = _audio_rng.randf_range(0.95, 1.05) + 0.05 * brisk_ratio
+	footstep_audio.volume_db = _audio_rng.randf_range(-4.5, -2.8) + 1.8 * brisk_ratio
 	footstep_audio.play()
 
 	_footstep_count += 1
@@ -394,6 +406,6 @@ func _play_cloth_rustle() -> void:
 	if cloth_audio == null or CLOTH_SOUNDS.is_empty() or cloth_audio.playing:
 		return
 	cloth_audio.stream = CLOTH_SOUNDS[_audio_rng.randi_range(0, CLOTH_SOUNDS.size() - 1)]
-	cloth_audio.pitch_scale = _audio_rng.randf_range(0.92, 1.08)
-	cloth_audio.volume_db = _audio_rng.randf_range(-21.5, -18.5)
+	cloth_audio.pitch_scale = _audio_rng.randf_range(0.94, 1.07)
+	cloth_audio.volume_db = _audio_rng.randf_range(-22.5, -19.5)
 	cloth_audio.play()
