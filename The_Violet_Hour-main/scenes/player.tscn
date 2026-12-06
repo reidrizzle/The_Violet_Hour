@@ -1,0 +1,121 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parts/leg_r.png" id="2_leg_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parts/pelvis.png" id="3_pelvis"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parts/leg_l.png" id="4_leg_l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parts/torso_pockets.png" id="5_torso"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parts/camera.png" id="6_camera"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parts/head.png" id="7_head"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_concrete_01.wav" id="8_step_wav"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cloth_camera_01.wav" id="9_cloth_wav"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_foot"]
+radius = 8.0
+height = 56.0
+
+[node name="Player" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_player_script")
+
+[node name="Shadow" type="Polygon2D" parent="."]
+position = Vector2(0, -1)
+color = Color(0.08, 0.05, 0.04, 0.38)
+polygon = PackedVector2Array(-48, 0, -43, -6, -26, -10, 0, -11, 26, -10, 43, -6, 48, 0, 43, 6, 26, 10, 0, 11, -26, 10, -43, 6)
+
+[node name="FootstepDust" type="CPUParticles2D" parent="."]
+position = Vector2(0, -2)
+emitting = false
+amount = 5
+lifetime = 0.3
+one_shot = true
+explosiveness = 0.9
+direction = Vector2(-1, -0.55)
+spread = 38.0
+gravity = Vector2(0, 65)
+initial_velocity_min = 18.0
+initial_velocity_max = 42.0
+scale_amount_min = 2.0
+scale_amount_max = 4.2
+color = Color(0.86, 0.72, 0.56, 0.34)
+
+[node name="FacingRoot" type="Node2D" parent="."]
+modulate = Color(1, 0.97, 0.92, 1)
+
+[node name="RigRoot" type="Node2D" parent="FacingRoot"]
+scale = Vector2(0.172, 0.172)
+
+[node name="BodyRoot" type="Node2D" parent="FacingRoot/RigRoot"]
+position = Vector2(0, -770)
+
+[node name="MeshLegR" type="Polygon2D" parent="FacingRoot/RigRoot/BodyRoot"]
+modulate = Color(0.95, 0.94, 0.96, 1)
+z_index = -1
+position = Vector2(83, 15)
+texture = ExtResource("2_leg_r")
+
+[node name="Pelvis" type="Sprite2D" parent="FacingRoot/RigRoot/BodyRoot"]
+z_index = -4
+texture = ExtResource("3_pelvis")
+offset = Vector2(-9.5, 23)
+
+[node name="MeshLegL" type="Polygon2D" parent="FacingRoot/RigRoot/BodyRoot"]
+position = Vector2(-100, 15)
+texture = ExtResource("4_leg_l")
+
+[node name="TorsoPivot" type="Node2D" parent="FacingRoot/RigRoot/BodyRoot"]
+z_index = 2
+position = Vector2(-8, 25)
+scale = Vector2(1.12, 1.12)
+
+[node name="Torso" type="Sprite2D" parent="FacingRoot/RigRoot/BodyRoot/TorsoPivot"]
+texture = ExtResource("5_torso")
+offset = Vector2(-57.5, -312)
+
+[node name="CameraPivot" type="Node2D" parent="FacingRoot/RigRoot/BodyRoot/TorsoPivot"]
+z_index = 1
+position = Vector2(26, -565)
+scale = Vector2(0.803571, 0.803571)
+
+[node name="Camera" type="Sprite2D" parent="FacingRoot/RigRoot/BodyRoot/TorsoPivot/CameraPivot"]
+texture = ExtResource("6_camera")
+offset = Vector2(-1.5, 251.5)
+
+[node name="HeadPivot" type="Node2D" parent="FacingRoot/RigRoot/BodyRoot/TorsoPivot"]
+z_index = 2
+position = Vector2(22, -578)
+scale = Vector2(0.946429, 0.946429)
+
+[node name="Head" type="Sprite2D" parent="FacingRoot/RigRoot/BodyRoot/TorsoPivot/HeadPivot"]
+texture = ExtResource("7_head")
+offset = Vector2(28, -151.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_foot")
+
+[node name="FootstepAudio" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(0, -2)
+stream = ExtResource("8_step_wav")
+volume_db = -8.0
+max_distance = 1400.0
+bus = &"SFX"
+
+[node name="ClothAudio" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(0, -90)
+stream = ExtResource("9_cloth_wav")
+volume_db = -19.5
+max_distance = 1200.0
+bus = &"SFX"
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(55, -210)
+zoom = Vector2(0.7, 0.7)
+process_callback = 0
+limit_left = 0
+limit_top = 0
+limit_right = 2752
+limit_bottom = 1536
+limit_smoothed = false
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
