@@ -5,9 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bbnyjhhuq37x4" path="res://assets/backgrounds/scene_01_base.png" id="2_station_bg"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player_scene"]
 [ext_resource type="Shader" uid="uid://q3rfxi0qcsmx" path="res://shaders/foliage_sway.gdshader" id="4_sway_shader"]
-[ext_resource type="Script" uid="uid://c1w38tm4apdlc" path="res://scenes/area_2d.gd" id="5_i4ww4"]
 [ext_resource type="Shader" uid="uid://bjn3ito4xl84j" path="res://shaders/vignette.gdshader" id="5_vignette_shader"]
-[ext_resource type="Script" uid="uid://dn27ptnqcckmr" path="res://scenes/global.gd" id="6_4c1y2"]
 [ext_resource type="Texture2D" uid="uid://bu35owdq8bqig" path="res://assets/sprites/foliage/tree_banana_l.png" id="6_banana_l"]
 [ext_resource type="Texture2D" uid="uid://dm12mpnayy02r" path="res://assets/sprites/foliage/tree_banana_m.png" id="7_banana_m"]
 [ext_resource type="Texture2D" uid="uid://crvw3dovtqegx" path="res://assets/sprites/foliage/tree_banana_r.png" id="8_banana_r"]
@@ -37,8 +35,7 @@
 [ext_resource type="Texture2D" uid="uid://dq23a4xtw7618" path="res://assets/backgrounds/scene_02_base.png" id="32_np50v"]
 [ext_resource type="Script" uid="uid://kutjwpv324nb" path="res://scenes/game_clock.gd" id="33_kt7i3"]
 [ext_resource type="Script" uid="uid://dhcavl2vuflvd" path="res://scenes/clock_label.gd" id="35_meps6"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_kqfj0"]
+[ext_resource type="Script" uid="uid://xbfegn7qe0d7" path="res://scripts/scene_exit.gd" id="36_h32eg"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_banana_l"]
 shader = ExtResource("4_sway_shader")
@@ -232,6 +229,9 @@ font = ExtResource("27_thai_font")
 font_size = 13
 font_color = Color(0.84, 0.76, 0.62, 0.9)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kqfj0"]
+size = Vector2(223, 503.5)
+
 [node name="Scene01Station" type="Node2D" unique_id=958255140]
 script = ExtResource("1_station_script")
 
@@ -248,14 +248,6 @@ centered = false
 [node name="Scene02Base" type="Sprite2D" parent="." unique_id=143877020]
 position = Vector2(4128, 768)
 texture = ExtResource("32_np50v")
-
-[node name="Area2D" type="Area2D" parent="." unique_id=518637948]
-position = Vector2(2718, 1030)
-script = ExtResource("5_i4ww4")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1968893347]
-shape = SubResource("RectangleShape2D_kqfj0")
-script = ExtResource("6_4c1y2")
 
 [node name="FoliageLayer" type="Node2D" parent="." unique_id=189665261]
 z_index = -9
@@ -411,9 +403,6 @@ y_sort_enabled = true
 [node name="Player" parent="Stage" unique_id=1264937132 instance=ExtResource("3_player_scene")]
 position = Vector2(560, 1030)
 walk_bounds = Rect2(95, 1018, 2545, 24)
-
-[node name="Camera2D2" type="Camera2D" parent="Stage/Player" unique_id=47496782]
-position_smoothing_enabled = true
 
 [node name="Traingroup" type="Node2D" parent="." unique_id=1181448267]
 z_index = 10
@@ -659,3 +648,15 @@ label_settings = SubResource("LabelSettings_obs_hint")
 
 [node name="GameClock" type="Node" parent="." unique_id=218353491]
 script = ExtResource("33_kt7i3")
+
+[node name="ExitToNextScene" type="Area2D" parent="." unique_id=1412711345]
+script = ExtResource("36_h32eg")
+next_scene_path = "uid://cuuxl7vfolup6"
+next_spawn_pos = Vector2(77, 697)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToNextScene" unique_id=105842442]
+position = Vector2(2659.5, 839.25)
+shape = SubResource("RectangleShape2D_kqfj0")
+
+[connection signal="area_shape_entered" from="ExitToNextScene" to="ExitToNextScene" method="_on_area_shape_entered"]
+[connection signal="body_entered" from="ExitToNextScene" to="ExitToNextScene" method="_on_body_entered"]

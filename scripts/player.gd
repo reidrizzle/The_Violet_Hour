@@ -104,6 +104,9 @@ func _ready() -> void:
 		shadow.scale = Vector2(character_visual_scale, character_visual_scale)
 	if footstep_dust != null:
 		footstep_dust.scale = Vector2(character_visual_scale, character_visual_scale)
+
+	var spawned_from_router := SceneRouter.consume_spawn_for(self)
+
 	_clamp_to_safe_bounds()
 	_init_leg_mesh(mesh_leg_l, LEG_L_HIP_TEX, true)
 	_init_leg_mesh(mesh_leg_r, LEG_R_HIP_TEX, false)
@@ -112,7 +115,7 @@ func _ready() -> void:
 		camera_2d.zoom = camera_zoom
 		camera_2d.offset = Vector2.ZERO
 		camera_2d.position = Vector2(_cam_offset_x, camera_base_offset_y)
-	if auto_step_off_on_start:
+	if auto_step_off_on_start and not spawned_from_router:
 		play_step_off_train()
 
 

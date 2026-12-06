@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://cuuxl7vfolup6"]
+
+[ext_resource type="Texture2D" uid="uid://dq23a4xtw7618" path="res://assets/backgrounds/scene_02_base.png" id="1_cd7om"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_48bg7"]
+
+[node name="Scene02" type="Node2D" unique_id=883244786]
+
+[node name="Scene02Base" type="Sprite2D" parent="." unique_id=1796885745]
+position = Vector2(914.49994, 514.49994)
+scale = Vector2(0.6646076, 0.6699219)
+texture = ExtResource("1_cd7om")
+
+[node name="Player" parent="." unique_id=1472810066 instance=ExtResource("2_48bg7")]
+position = Vector2(77, 697)
+enforce_walk_bounds = false
