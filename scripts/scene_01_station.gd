@@ -99,3 +99,8 @@ func _play_roof_tick() -> void:
 	roof_tick_player.pitch_scale = _rng.randf_range(0.88, 1.15)
 	roof_tick_player.volume_db = _rng.randf_range(-22.0, -17.5)
 	roof_tick_player.play()
+
+
+func _on_area_2d_body_entered(body: Node2D) -> void:
+	if body.name == "Player":
+		get_tree().call_deferred("change_scene_to_file", "res://scene_02_next.tscn")

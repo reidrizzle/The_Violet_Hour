@@ -259,4 +259,4 @@ func _ensure_loop_wav(stream: AudioStream) -> void:
 		var bytes_per_sample := 1 if wav.format == AudioStreamWAV.FORMAT_8_BITS else 2
 		var bytes_per_frame := channels * bytes_per_sample
 		if bytes_per_frame > 0 and not wav.data.is_empty():
-			wav.loop_end = wav.data.size() / bytes_per_frame
+			wav.loop_end = int(wav.data.size() / float(bytes_per_frame))

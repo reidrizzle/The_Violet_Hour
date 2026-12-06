@@ -3,6 +3,8 @@ extends CharacterBody2D
 ## Walkable 2D side-scroller controller for Pun with continuous leg mesh skinning
 ## and hands tucked naturally in jacket pockets.
 
+signal step_off_finished
+
 @export_group("Movement")
 @export var walk_speed: float = 185.0
 @export var fast_walk_multiplier: float = 1.5
@@ -10,6 +12,8 @@ extends CharacterBody2D
 @export var acceleration: float = 1850.0
 @export var friction: float = 2250.0
 @export var controls_enabled: bool = true
+@export var auto_step_off_on_start: bool = true
+@export var step_off_duration: float = 0.9
 
 @export_group("Platform Safety Bounds")
 @export var enforce_walk_bounds: bool = true
@@ -80,6 +84,9 @@ var _step_r_ready: bool = true
 var _cam_offset_x: float = 55.0
 var is_moving: bool = false
 var facing_right: bool = true
+var is_stepping_off: bool = false
+var _auto_walk_time: float = 0.0
+var _auto_walk_dir: float = 1.0
 
 var _leg_l_verts: PackedVector2Array
 var _leg_r_verts: PackedVector2Array
@@ -105,11 +112,18 @@ func _ready() -> void:
 		camera_2d.zoom = camera_zoom
 		camera_2d.offset = Vector2.ZERO
 		camera_2d.position = Vector2(_cam_offset_x, camera_base_offset_y)
+	if auto_step_off_on_start:
+		play_step_off_train()
 
 
 func _physics_process(delta: float) -> void:
 	var input_dir := _get_move_input() if controls_enabled else Vector2.ZERO
-	var speed_mult := fast_walk_multiplier if _is_fast_walk_pressed() else 1.0
+	if _auto_walk_time > 0.0:
+		input_dir = Vector2(_auto_walk_dir, 0.0)
+		_auto_walk_time -= delta
+		if _auto_walk_time <= 0.0:
+			_finish_step_off()
+	var speed_mult := fast_walk_multiplier if (_is_fast_walk_pressed() and not is_stepping_off) else 1.0
 	var target_vel := Vector2(
 		input_dir.x * walk_speed * speed_mult,
 		input_dir.y * walk_speed * vertical_speed_ratio * speed_mult
@@ -409,3 +423,19 @@ func _play_cloth_rustle() -> void:
 	cloth_audio.pitch_scale = _audio_rng.randf_range(0.94, 1.07)
 	cloth_audio.volume_db = _audio_rng.randf_range(-22.5, -19.5)
 	cloth_audio.play()
+
+
+## ลงจากรถไฟ: ล็อกการควบคุมแล้วเดินไปข้างหน้าเองสั้น ๆ (ใช้ริกเดินเดิม)
+## เรียกจากฉากอื่นได้ เช่น player.play_step_off_train() หรือ play_step_off_train(1.5)
+func play_step_off_train(duration: float = -1.0) -> void:
+	if is_stepping_off:
+		return
+	is_stepping_off = true
+	_auto_walk_dir = 1.0 if facing_right else -1.0
+	_auto_walk_time = step_off_duration if duration < 0.0 else duration
+
+
+func _finish_step_off() -> void:
+	is_stepping_off = false
+	_auto_walk_time = 0.0
+	step_off_finished.emit()
