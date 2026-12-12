@@ -101,8 +101,12 @@ func trigger_interact() -> void:
 		return
 	if _active_hotspot.is_door_transition():
 		_enter_door_hotspot(_active_hotspot)
-	else:
+	elif not _on_custom_hotspot_triggered(_active_hotspot):
 		_open_observation(_active_hotspot)
+
+
+func _on_custom_hotspot_triggered(_spot: InspectHotspot) -> bool:
+	return false
 
 
 func get_active_hotspot() -> InspectHotspot:
@@ -221,7 +225,7 @@ func _find_nearest_hotspot() -> InspectHotspot:
 	var best_dist := INF
 	for child in interactables.get_children():
 		var spot := child as InspectHotspot
-		if spot == null:
+		if spot == null or not spot.active:
 			continue
 		var d := spot.horizontal_distance_to(player.global_position)
 		if d <= spot.interaction_radius and d < best_dist:

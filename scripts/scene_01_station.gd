@@ -1,5 +1,5 @@
 extends StationWalkableScene
-## Taling Chan station exterior platform with swaying foliage, sunbeams, and platform ambience.
+## Continuous outdoor corridor (new_scenes 1 + 2 stitched): Taling Chan station -> crossing -> Nii Photo storefront.
 
 const BIRD_CALLS: Array[AudioStream] = [
 	preload("res://assets/audio/sfx/bird_chirp_01.wav"),
@@ -13,6 +13,9 @@ const ROOF_TICKS: Array[AudioStream] = [
 ]
 
 @onready var sunbeams: Node2D = $Sunbeams
+@onready var crossing_signal_l: Polygon2D = $EveningGlows/CrossingSignalGlowL
+@onready var crossing_signal_r: Polygon2D = $EveningGlows/CrossingSignalGlowR
+@onready var red_window_glow: Polygon2D = $EveningGlows/NiiPhotoRedWindowGlow
 @onready var breeze_bed_player: AudioStreamPlayer = $AudioAmbience/BreezeBedPlayer
 @onready var bird_call_player: AudioStreamPlayer2D = $AudioAmbience/BirdCallPlayer
 @onready var station_bell_player: AudioStreamPlayer2D = $AudioAmbience/StationBellPlayer
@@ -46,6 +49,14 @@ func _on_scene_process(delta: float) -> void:
 	_beam_time += delta
 	if sunbeams != null:
 		sunbeams.modulate.a = 0.90 + 0.10 * sin(_beam_time * 0.62)
+
+	if crossing_signal_l != null and crossing_signal_r != null:
+		var sig := sin(_beam_time * 3.1)
+		crossing_signal_l.color.a = 0.06 + 0.24 * maxf(0.0, sig)
+		crossing_signal_r.color.a = 0.06 + 0.24 * maxf(0.0, -sig)
+
+	if red_window_glow != null:
+		red_window_glow.modulate.a = 0.85 + 0.20 * sin(_beam_time * 1.45)
 
 	if _breeze_fade_in < 1.0:
 		_breeze_fade_in = minf(1.0, _breeze_fade_in + delta * 0.95)
@@ -82,9 +93,9 @@ func _on_scene_process(delta: float) -> void:
 func _play_bird_chirp() -> void:
 	if bird_call_player == null or BIRD_CALLS.is_empty():
 		return
-	var canopy_xs: Array[float] = [1120.0, 1680.0, 2240.0, 2580.0]
+	var canopy_xs: Array[float] = [1050.0, 1650.0, 2240.0, 3150.0, 4350.0]
 	var canopy_x: float = canopy_xs[_rng.randi_range(0, canopy_xs.size() - 1)]
-	bird_call_player.position = Vector2(canopy_x + _rng.randf_range(-90.0, 90.0), _rng.randf_range(470.0, 620.0))
+	bird_call_player.position = Vector2(canopy_x + _rng.randf_range(-90.0, 90.0), _rng.randf_range(440.0, 620.0))
 	bird_call_player.stream = BIRD_CALLS[_rng.randi_range(0, BIRD_CALLS.size() - 1)]
 	bird_call_player.pitch_scale = _rng.randf_range(0.93, 1.09)
 	bird_call_player.volume_db = _rng.randf_range(-17.5, -13.0)
@@ -94,13 +105,8 @@ func _play_bird_chirp() -> void:
 func _play_roof_tick() -> void:
 	if roof_tick_player == null or ROOF_TICKS.is_empty():
 		return
-	roof_tick_player.position = Vector2(_rng.randf_range(420.0, 2320.0), _rng.randf_range(340.0, 415.0))
+	roof_tick_player.position = Vector2(_rng.randf_range(420.0, 2000.0), _rng.randf_range(290.0, 360.0))
 	roof_tick_player.stream = ROOF_TICKS[_rng.randi_range(0, ROOF_TICKS.size() - 1)]
 	roof_tick_player.pitch_scale = _rng.randf_range(0.88, 1.15)
 	roof_tick_player.volume_db = _rng.randf_range(-22.0, -17.5)
 	roof_tick_player.play()
-
-
-func _on_area_2d_body_entered(body: Node2D) -> void:
-	if body.name == "Player":
-		get_tree().call_deferred("change_scene_to_file", "res://scene_02_next.tscn")

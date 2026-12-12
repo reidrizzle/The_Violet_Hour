@@ -1,15 +1,46 @@
 [gd_scene format=3 uid="uid://cuuxl7vfolup6"]
 
-[ext_resource type="Texture2D" uid="uid://dq23a4xtw7618" path="res://assets/backgrounds/scene_02_base.png" id="1_cd7om"]
+[ext_resource type="Texture2D" path="res://new_scenes/2.jpeg" id="1_s02_bg"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_48bg7"]
+[ext_resource type="Script" path="res://scripts/scene_portal_zone.gd" id="3_portal"]
 
-[node name="Scene02" type="Node2D" unique_id=883244786]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_edge"]
+size = Vector2(80, 360)
 
-[node name="Scene02Base" type="Sprite2D" parent="." unique_id=1796885745]
-position = Vector2(914.49994, 514.49994)
-scale = Vector2(0.6646076, 0.6699219)
-texture = ExtResource("1_cd7om")
+[node name="Scene02" type="Node2D"]
 
-[node name="Player" parent="." unique_id=1472810066 instance=ExtResource("2_48bg7")]
-position = Vector2(77, 697)
-enforce_walk_bounds = false
+[node name="Scene02Base" type="Sprite2D" parent="."]
+z_index = -10
+texture_filter = 2
+texture = ExtResource("1_s02_bg")
+centered = false
+
+[node name="Stage" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="Stage" instance=ExtResource("2_48bg7")]
+position = Vector2(560, 1075)
+walk_bounds = Rect2(45, 1005, 2595, 115)
+camera_limit_rect = Rect2i(0, 0, 2688, 1512)
+
+[node name="PortalBack" type="Area2D" parent="."]
+position = Vector2(65, 1075)
+script = ExtResource("3_portal")
+target_scene_path = "res://scenes/scene_01_station.tscn"
+target_spawn_pos = Vector2(1800, 1016)
+target_face_right = false
+required_walk_dir_x = -1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PortalBack"]
+shape = SubResource("RectangleShape2D_edge")
+
+[node name="PortalForward" type="Area2D" parent="."]
+position = Vector2(2610, 1075)
+script = ExtResource("3_portal")
+target_scene_path = "res://scenes/scene_03_nii_photo_f1.tscn"
+target_spawn_pos = Vector2(280, 1340)
+target_face_right = true
+required_walk_dir_x = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PortalForward"]
+shape = SubResource("RectangleShape2D_edge")

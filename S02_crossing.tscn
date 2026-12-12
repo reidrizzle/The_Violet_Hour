@@ -1,0 +1,586 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level_base.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="int"]
+[ext_resource type="Script" path="res://scripts/scene_exit.gd" id="exit"]
+[ext_resource type="Script" path="res://scripts/climax_a.gd" id="cA"]
+
+[sub_resource type="RectangleShape2D" id="R3200x32"]
+size = Vector2(3200, 32)
+
+[sub_resource type="RectangleShape2D" id="R32x900"]
+size = Vector2(32, 900)
+
+[sub_resource type="RectangleShape2D" id="R64x128"]
+size = Vector2(64, 128)
+
+[node name="S02_Crossing" type="Node2D"]
+script = ExtResource("lvl")
+scene_id = "S02"
+scene_width = 3200
+floor_y = 336
+top_limit = 0
+
+[node name="Light" type="CanvasModulate" parent="."]
+color = Color(1, 1, 1, 1)
+
+[node name="Blockout" type="Node2D" parent="."]
+
+[node name="Sky" type="ColorRect" parent="Blockout"]
+offset_top = 0
+offset_right = 3200
+offset_bottom = 336
+color = Color(0.561, 0.639, 0.722, 1.0)
+mouse_filter = 2
+
+[node name="Ground" type="ColorRect" parent="Blockout"]
+offset_top = 336
+offset_right = 3200
+offset_bottom = 450
+color = Color(0.290, 0.251, 0.220, 1.0)
+mouse_filter = 2
+
+[node name="B00" type="ColorRect" parent="Blockout"]
+offset_left = 560
+offset_top = 186
+offset_right = 860
+offset_bottom = 336
+color = Color(0.427, 0.427, 0.427, 0.55)
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Blockout/B00"]
+offset_left = 2
+offset_top = 2
+text = "Three-way junction"
+theme_override_font_sizes/font_size = 8
+
+[node name="B01" type="ColorRect" parent="Blockout"]
+offset_left = 1170
+offset_top = 186
+offset_right = 1230
+offset_bottom = 336
+color = Color(0.718, 0.110, 0.110, 0.55)
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Blockout/B01"]
+offset_left = 2
+offset_top = 2
+text = "Phone booth"
+theme_override_font_sizes/font_size = 8
+
+[node name="B02" type="ColorRect" parent="Blockout"]
+offset_left = 1380
+offset_top = 186
+offset_right = 1680
+offset_bottom = 336
+color = Color(0.553, 0.431, 0.388, 0.55)
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Blockout/B02"]
+offset_left = 2
+offset_top = 2
+text = "Sri grocery"
+theme_override_font_sizes/font_size = 8
+
+[node name="B03" type="ColorRect" parent="Blockout"]
+offset_left = 1800
+offset_top = 250
+offset_right = 1920
+offset_bottom = 336
+color = Color(1.000, 0.702, 0.000, 0.55)
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Blockout/B03"]
+offset_left = 2
+offset_top = 2
+text = "Chit fried-chicken cart"
+theme_override_font_sizes/font_size = 8
+
+[node name="B04" type="ColorRect" parent="Blockout"]
+offset_left = 2200
+offset_top = 316
+offset_right = 2300
+offset_bottom = 336
+color = Color(0.129, 0.129, 0.129, 0.9)
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Blockout/B04"]
+offset_left = 2
+offset_top = 2
+text = "Rail crossing (x~2250)"
+theme_override_font_sizes/font_size = 8
+
+[node name="B05" type="ColorRect" parent="Blockout"]
+offset_left = 2400
+offset_top = 186
+offset_right = 3100
+offset_bottom = 336
+color = Color(0.365, 0.306, 0.427, 0.55)
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Blockout/B05"]
+offset_left = 2
+offset_top = 2
+text = "Photo shop front + red bulb window F3"
+theme_override_font_sizes/font_size = 8
+
+[node name="B06" type="ColorRect" parent="Blockout"]
+offset_left = 2820
+offset_top = 70
+offset_right = 2860
+offset_bottom = 110
+color = Color(1.000, 0.090, 0.267, 0.9)
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Blockout/B06"]
+offset_left = 2
+offset_top = 2
+text = "Red bulb (visible by day)"
+theme_override_font_sizes/font_size = 8
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(1600.0, 352)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("R3200x32")
+
+[node name="WallL" type="StaticBody2D" parent="."]
+position = Vector2(-16, 36)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="WallL"]
+shape = SubResource("R32x900")
+
+[node name="WallR" type="StaticBody2D" parent="."]
+position = Vector2(3216, 36)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="WallR"]
+shape = SubResource("R32x900")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="from_S01" type="Marker2D" parent="Spawns"]
+position = Vector2(150, 336)
+
+[node name="from_S03" type="Marker2D" parent="Spawns"]
+position = Vector2(2830, 336)
+
+[node name="default" type="Marker2D" parent="Spawns"]
+position = Vector2(150, 336)
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="ConvexMirror" type="Area2D" parent="Hotspots" groups=["interactable"]]
+position = Vector2(700, 336)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("int")
+hotspot_id = "S02_convex_mirror"
+kind = "photo"
+prompt_th = "กระจกนูน"
+day_min = 1
+day_max = 3
+photo_id = "F02"
+note = "คืน 1-2 เงาปริมชี้ไฟแดง (ฝึก ไม่มีโทษ) · F02 ถ่ายได้คืน1-2 และโพล้เพล้วัน3 ก่อน Checkpoint · M02"
+
+[node name="Shape" type="CollisionShape2D" parent="Hotspots/ConvexMirror"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Hotspots/ConvexMirror"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(0.310, 0.765, 0.969, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Hotspots/ConvexMirror"]
+offset_left = -32.0
+offset_top = -140
+text = "S02_convex_mirror"
+theme_override_font_sizes/font_size = 7
+
+[node name="KrathongStep1" type="Area2D" parent="Hotspots" groups=["interactable"]]
+position = Vector2(760, 336)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("int")
+hotspot_id = "S02_step1_krathong"
+kind = "ritual"
+prompt_th = "วางกระทงขอขมา"
+day_min = 3
+day_max = 3
+requires_item = "O1"
+sets_flag = "STEP1_DONE"
+note = "ขั้นที่ 1 ของพิธี วัน3 บ่าย"
+
+[node name="Shape" type="CollisionShape2D" parent="Hotspots/KrathongStep1"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Hotspots/KrathongStep1"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(0.898, 0.224, 0.208, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Hotspots/KrathongStep1"]
+offset_left = -32.0
+offset_top = -140
+text = "S02_step1_krathong"
+theme_override_font_sizes/font_size = 7
+
+[node name="PhoneBooth" type="Area2D" parent="Hotspots" groups=["interactable"]]
+position = Vector2(1200, 336)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("int")
+hotspot_id = "S02_phone_booth"
+kind = "photo"
+prompt_th = "ตู้โทรศัพท์ปากซอย"
+day_min = 1
+day_max = 2
+photo_id = "F04"
+note = "ข้อความที่ 1 (20:36) ถูกฝากที่นี่ · M04"
+
+[node name="Shape" type="CollisionShape2D" parent="Hotspots/PhoneBooth"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Hotspots/PhoneBooth"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(0.310, 0.765, 0.969, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Hotspots/PhoneBooth"]
+offset_left = -32.0
+offset_top = -140
+text = "S02_phone_booth"
+theme_override_font_sizes/font_size = 7
+
+[node name="SriSign" type="Area2D" parent="Hotspots" groups=["interactable"]]
+position = Vector2(1450, 336)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("int")
+hotspot_id = "S02_sri_sign"
+kind = "handwriting"
+prompt_th = "ป้ายร้านชำ"
+day_min = 1
+day_max = 2
+handwriting_id = "HW2"
+note = "ลายมือตัวอย่าง #2"
+
+[node name="Shape" type="CollisionShape2D" parent="Hotspots/SriSign"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Hotspots/SriSign"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(1.000, 0.835, 0.310, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Hotspots/SriSign"]
+offset_left = -32.0
+offset_top = -140
+text = "S02_sri_sign"
+theme_override_font_sizes/font_size = 7
+
+[node name="SriNpc_D12" type="Area2D" parent="Hotspots" groups=["interactable"]]
+position = Vector2(1520, 336)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("int")
+hotspot_id = "S02_npc_sri_d12"
+kind = "npc"
+prompt_th = "ป้าศรี"
+day_min = 1
+day_max = 2
+grants_items = PackedStringArray("R2", "H1")
+sets_flag = "SRI_TIED_STRING"
+note = "วัน1 ผูกสายสิญจน์+กฎถามก่อนตอบ ให้ R2,H1 · ถ้านิ่งเงียบ เรียกซ้ำ 1 ครั้ง โอกาสที่สองเช้าวัน2 (ผูกกับระบบบทสนทนา)"
+
+[node name="Shape" type="CollisionShape2D" parent="Hotspots/SriNpc_D12"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Hotspots/SriNpc_D12"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(1.000, 0.541, 0.396, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Hotspots/SriNpc_D12"]
+offset_left = -32.0
+offset_top = -140
+text = "S02_npc_sri_d12"
+theme_override_font_sizes/font_size = 7
+
+[node name="SriNpc_D3" type="Area2D" parent="Hotspots" groups=["interactable"]]
+position = Vector2(1560, 336)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("int")
+hotspot_id = "S02_npc_sri_d3"
+kind = "npc"
+prompt_th = "ป้าศรี (สารภาพ)"
+day_min = 3
+day_max = 3
+grants_items = PackedStringArray("O1", "H2")
+sets_flag = "SRI_CONFESSED"
+note = "ฉากบังคับ ข้ามไม่ได้"
+
+[node name="Shape" type="CollisionShape2D" parent="Hotspots/SriNpc_D3"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Hotspots/SriNpc_D3"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(1.000, 0.541, 0.396, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Hotspots/SriNpc_D3"]
+offset_left = -32.0
+offset_top = -140
+text = "S02_npc_sri_d3"
+theme_override_font_sizes/font_size = 7
+
+[node name="ChitNpc_D1" type="Area2D" parent="Hotspots" groups=["interactable"]]
+position = Vector2(1850, 336)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("int")
+hotspot_id = "S02_npc_chit_d1"
+kind = "npc"
+prompt_th = "ลุงชิต"
+day_min = 1
+day_max = 1
+note = "มุก Meow-Meow ตอบไม่ซ้ำเป๊ะ"
+
+[node name="Shape" type="CollisionShape2D" parent="Hotspots/ChitNpc_D1"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Hotspots/ChitNpc_D1"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(1.000, 0.541, 0.396, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Hotspots/ChitNpc_D1"]
+offset_left = -32.0
+offset_top = -140
+text = "S02_npc_chit_d1"
+theme_override_font_sizes/font_size = 7
+
+[node name="ChitNpc_D2" type="Area2D" parent="Hotspots" groups=["interactable"]]
+position = Vector2(1890, 336)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("int")
+hotspot_id = "S02_npc_chit_d2"
+kind = "npc"
+prompt_th = "ลุงชิต (สารภาพ)"
+day_min = 2
+day_max = 2
+grants_items = PackedStringArray("R3")
+sets_flag = "CHIT_CONFESSED"
+note = "ยื่น R3 หลังสารภาพ · โอกาสที่สองบ่ายวัน2"
+
+[node name="Shape" type="CollisionShape2D" parent="Hotspots/ChitNpc_D2"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Hotspots/ChitNpc_D2"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(1.000, 0.541, 0.396, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Hotspots/ChitNpc_D2"]
+offset_left = -32.0
+offset_top = -140
+text = "S02_npc_chit_d2"
+theme_override_font_sizes/font_size = 7
+
+[node name="RailF03" type="Area2D" parent="Hotspots" groups=["interactable"]]
+position = Vector2(2150, 336)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("int")
+hotspot_id = "S02_rail_f03"
+kind = "photo"
+prompt_th = "รางเปียก+ริบบิ้นเหลือง"
+day_min = 1
+day_max = 2
+photo_id = "F03"
+note = "21:05 · M03"
+
+[node name="Shape" type="CollisionShape2D" parent="Hotspots/RailF03"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Hotspots/RailF03"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(0.310, 0.765, 0.969, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Hotspots/RailF03"]
+offset_left = -32.0
+offset_top = -140
+text = "S02_rail_f03"
+theme_override_font_sizes/font_size = 7
+
+[node name="BarrierLever" type="Area2D" parent="Hotspots" groups=["interactable"]]
+position = Vector2(2250, 336)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("int")
+hotspot_id = "S02_barrier_lever"
+kind = "inspect"
+prompt_th = "ไม้กั้นคันโยก"
+day_min = 1
+day_max = 3
+note = "ปกติข้ามได้เมื่อยก · ไคลแมกซ์ A ลุงชิตกดค้าง"
+
+[node name="Shape" type="CollisionShape2D" parent="Hotspots/BarrierLever"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Hotspots/BarrierLever"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(0.784, 0.784, 0.784, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Hotspots/BarrierLever"]
+offset_left = -32.0
+offset_top = -140
+text = "S02_barrier_lever"
+theme_override_font_sizes/font_size = 7
+
+[node name="ToS01" type="Area2D" parent="Exits" groups=["interactable"]]
+position = Vector2(60, 336)
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("exit")
+hotspot_id = "EXIT_ToS01"
+kind = "exit"
+target_scene = "res://scenes/S01_platform.tscn"
+spawn_name = "from_S02"
+auto = true
+prompt_th = "ไป S01 ชานชาลา"
+day_min = 1
+day_max = 3
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/ToS01"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Exits/ToS01"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(1.000, 1.000, 1.000, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Exits/ToS01"]
+offset_left = -32.0
+offset_top = -140
+text = "→ S01"
+theme_override_font_sizes/font_size = 7
+
+[node name="ToS03" type="Area2D" parent="Exits" groups=["interactable"]]
+position = Vector2(2900, 336)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("exit")
+hotspot_id = "EXIT_ToS03"
+kind = "exit"
+target_scene = "res://scenes/S03_shop_floor1.tscn"
+spawn_name = "from_S02"
+auto = false
+prompt_th = "ประตูเหล็กร้านณีโฟโต้"
+day_min = 1
+day_max = 3
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/ToS03"]
+position = Vector2(0, -64)
+shape = SubResource("R64x128")
+
+[node name="Marker" type="ColorRect" parent="Exits/ToS03"]
+offset_left = -32.0
+offset_top = -128
+offset_right = 32.0
+offset_bottom = 0
+color = Color(1.000, 1.000, 1.000, 0.25)
+mouse_filter = 2
+
+[node name="Tag" type="Label" parent="Exits/ToS03"]
+offset_left = -32.0
+offset_top = -140
+text = "→ S03"
+theme_override_font_sizes/font_size = 7
+
+[node name="ClimaxA" type="Node2D" parent="."]
+script = ExtResource("cA")
+total_rounds = 3
+steps_max = 5
+
+[node name="GhostStep1" type="Marker2D" parent="ClimaxA"]
+position = Vector2(1650, 336)
+
+[node name="GhostStep2" type="Marker2D" parent="ClimaxA"]
+position = Vector2(1800, 336)
+
+[node name="GhostStep3" type="Marker2D" parent="ClimaxA"]
+position = Vector2(1950, 336)
+
+[node name="GhostStep4" type="Marker2D" parent="ClimaxA"]
+position = Vector2(2100, 336)
+
+[node name="GhostStep5" type="Marker2D" parent="ClimaxA"]
+position = Vector2(2250, 336)
+
+[node name="PlayerZoneLeft" type="Marker2D" parent="ClimaxA"]
+position = Vector2(2500, 336)
+
+[node name="PlayerZoneRight" type="Marker2D" parent="ClimaxA"]
+position = Vector2(2800, 336)
+
+[node name="ChitBarrierPos" type="Marker2D" parent="ClimaxA"]
+position = Vector2(2250, 336)
+
+[node name="SriDoorPos" type="Marker2D" parent="ClimaxA"]
+position = Vector2(2900, 336)

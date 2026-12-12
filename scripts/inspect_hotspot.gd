@@ -3,6 +3,7 @@ extends Node2D
 ## Walk-up interactable hotspot supporting Thai observation lines or doorway transitions.
 
 @export var hotspot_id: String = ""
+@export var active: bool = true
 @export var prompt_label: String = "สำรวจ"
 @export var interaction_radius: float = 135.0
 @export var prompt_offset: Vector2 = Vector2(0.0, -220.0)

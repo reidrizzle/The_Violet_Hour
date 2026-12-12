@@ -12,18 +12,21 @@ signal step_off_finished
 @export var acceleration: float = 1850.0
 @export var friction: float = 2250.0
 @export var controls_enabled: bool = true
-@export var auto_step_off_on_start: bool = true
+@export var auto_step_off_on_start: bool = false
 @export var step_off_duration: float = 0.9
 
 @export_group("Platform Safety Bounds")
 @export var enforce_walk_bounds: bool = true
 @export var walk_bounds: Rect2 = Rect2(130.0, 1018.0, 2510.0, 24.0)
+## Optional piecewise vertical walk corridor points: each Vector3(world_x, min_y, max_y), sorted by x.
+@export var walk_band_points: PackedVector3Array = PackedVector3Array()
 
 @export_group("Camera Framing")
 @export var camera_zoom: Vector2 = Vector2(0.7, 0.7)
 @export var camera_look_ahead_x: float = 55.0
 @export var camera_base_offset_y: float = -210.0
 @export var camera_look_smooth: float = 3.5
+@export var camera_limit_rect: Rect2i = Rect2i(0, 0, 2752, 1536)
 
 @export_group("Stride & Animation")
 @export var character_visual_scale: float = 1.0
@@ -82,6 +85,7 @@ var _smooth_speed: float = 0.0
 var _step_l_ready: bool = true
 var _step_r_ready: bool = true
 var _cam_offset_x: float = 55.0
+var _spawn_grace_timer: float = 0.0
 var is_moving: bool = false
 var facing_right: bool = true
 var is_stepping_off: bool = false
@@ -98,28 +102,35 @@ var _current_leg_r_pose: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	_audio_rng.randomize()
+	add_to_group("player")
+	_spawn_grace_timer = 0.45
 	if rig_root != null:
 		rig_root.scale = Vector2(0.172 * character_visual_scale, 0.172 * character_visual_scale)
 	if shadow != null:
 		shadow.scale = Vector2(character_visual_scale, character_visual_scale)
 	if footstep_dust != null:
 		footstep_dust.scale = Vector2(character_visual_scale, character_visual_scale)
+		footstep_dust.z_index = 6
 
-	var spawned_from_router := SceneRouter.consume_spawn_for(self)
+	var spawned_from_router := false
+	var router := get_node_or_null("/root/SceneRouter")
+	if router != null and router.has_method("consume_spawn_for"):
+		spawned_from_router = router.consume_spawn_for(self)
 
 	_clamp_to_safe_bounds()
 	_init_leg_mesh(mesh_leg_l, LEG_L_HIP_TEX, true)
 	_init_leg_mesh(mesh_leg_r, LEG_R_HIP_TEX, false)
-	_cam_offset_x = camera_look_ahead_x if facing_right else -camera_look_ahead_x
 	if camera_2d != null:
 		camera_2d.zoom = camera_zoom
-		camera_2d.offset = Vector2.ZERO
-		camera_2d.position = Vector2(_cam_offset_x, camera_base_offset_y)
+		set_camera_limits(camera_limit_rect)
+		snap_camera_to_target()
 	if auto_step_off_on_start and not spawned_from_router:
 		play_step_off_train()
 
 
 func _physics_process(delta: float) -> void:
+	if _spawn_grace_timer > 0.0:
+		_spawn_grace_timer = maxf(0.0, _spawn_grace_timer - delta)
 	var input_dir := _get_move_input() if controls_enabled else Vector2.ZERO
 	if _auto_walk_time > 0.0:
 		input_dir = Vector2(_auto_walk_dir, 0.0)
@@ -224,17 +235,78 @@ func _is_fast_walk_pressed() -> bool:
 func _clamp_to_safe_bounds() -> void:
 	if not enforce_walk_bounds:
 		return
-	var min_x := walk_bounds.position.x
-	var max_x := walk_bounds.position.x + walk_bounds.size.x
+	var clamped_x := global_position.x
 	var min_y := walk_bounds.position.y
 	var max_y := walk_bounds.position.y + walk_bounds.size.y
-	var clamped_x := clampf(global_position.x, min_x, max_x)
+
+	if walk_band_points.size() >= 2:
+		var min_x := walk_band_points[0].x
+		var max_x := walk_band_points[walk_band_points.size() - 1].x
+		clamped_x = clampf(global_position.x, min_x, max_x)
+		var band := _sample_walk_band_y(clamped_x)
+		min_y = band.x
+		max_y = band.y
+	else:
+		var min_x := walk_bounds.position.x
+		var max_x := walk_bounds.position.x + walk_bounds.size.x
+		clamped_x = clampf(global_position.x, min_x, max_x)
+
 	var clamped_y := clampf(global_position.y, min_y, max_y)
 	if not is_equal_approx(clamped_x, global_position.x):
 		velocity.x = 0.0
 	if not is_equal_approx(clamped_y, global_position.y):
 		velocity.y = 0.0
 	global_position = Vector2(clamped_x, clamped_y)
+
+
+func _sample_walk_band_y(world_x: float) -> Vector2:
+	var last_idx := walk_band_points.size() - 1
+	if world_x <= walk_band_points[0].x:
+		return Vector2(walk_band_points[0].y, walk_band_points[0].z)
+	if world_x >= walk_band_points[last_idx].x:
+		return Vector2(walk_band_points[last_idx].y, walk_band_points[last_idx].z)
+	for i in range(last_idx):
+		var a := walk_band_points[i]
+		var b := walk_band_points[i + 1]
+		if world_x <= b.x:
+			var span := maxf(b.x - a.x, 0.001)
+			var t := clampf((world_x - a.x) / span, 0.0, 1.0)
+			return Vector2(lerpf(a.y, b.y, t), lerpf(a.z, b.z, t))
+	return Vector2(walk_band_points[last_idx].y, walk_band_points[last_idx].z)
+
+
+func set_camera_limits(rect: Rect2i) -> void:
+	camera_limit_rect = rect
+	if camera_2d == null:
+		return
+	camera_2d.limit_left = rect.position.x
+	camera_2d.limit_top = rect.position.y
+	camera_2d.limit_right = rect.position.x + rect.size.x
+	camera_2d.limit_bottom = rect.position.y + rect.size.y
+
+
+func snap_camera_to_target() -> void:
+	if camera_2d == null:
+		return
+	_cam_offset_x = camera_look_ahead_x if facing_right else -camera_look_ahead_x
+	camera_2d.offset = Vector2.ZERO
+	camera_2d.position = Vector2(_cam_offset_x, camera_base_offset_y)
+	camera_2d.reset_smoothing()
+
+
+func set_walk_bounds(rect: Rect2) -> void:
+	walk_band_points = PackedVector3Array()
+	walk_bounds = rect
+	enforce_walk_bounds = true
+	_clamp_to_safe_bounds()
+
+
+func can_trigger_portal() -> bool:
+	return controls_enabled and _spawn_grace_timer <= 0.0
+
+
+func reset_spawn_grace(duration: float = 0.45) -> void:
+	_spawn_grace_timer = maxf(_spawn_grace_timer, duration)
 
 
 func _update_rig_animation(delta: float) -> void:

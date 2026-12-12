@@ -195,6 +195,7 @@ walk_bounds = Rect2(215, 1345, 2100, 125)
 camera_zoom = Vector2(0.5, 0.5)
 camera_look_ahead_x = 85.0
 camera_base_offset_y = -625.0
+camera_limit_rect = Rect2i(0, 0, 2752, 1536)
 character_visual_scale = 1.9
 stride_cycle_pixels = 319.0
 
@@ -231,7 +232,7 @@ interaction_radius = 125.0
 prompt_offset = Vector2(45, -560)
 inspect_sfx = ExtResource("9_door_wav")
 target_scene_path = "res://scenes/scene_01_station.tscn"
-target_spawn_pos = Vector2(140, 1030)
+target_spawn_pos = Vector2(150, 1015)
 
 [node name="TimetableBoard" type="Node2D" parent="Interactables"]
 position = Vector2(1140, 1370)
