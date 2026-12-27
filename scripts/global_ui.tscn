@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://cxb60aloiqltm"]
+
+[ext_resource type="Script" uid="uid://boabxjlk3w5sk" path="res://scripts/global_ui.gd" id="1_delyj"]
+[ext_resource type="PackedScene" uid="uid://762fx7olgh3f" path="res://scenes/inventory_ui.tscn" id="2_inv"]
+[ext_resource type="PackedScene" path="res://scenes/CameraBagUI.tscn" id="3_cbag"]
+[ext_resource type="PackedScene" path="res://scenes/CodexUI.tscn" id="4_codex"]
+[ext_resource type="PackedScene" path="res://scenes/GameplayHUD.tscn" id="5_ghud"]
+[ext_resource type="PackedScene" path="res://scenes/AskDialogueUI.tscn" id="6_ask"]
+[ext_resource type="PackedScene" path="res://scenes/StoryInterfacesUI.tscn" id="7_story"]
+
+[node name="GlobalUI" type="Node" unique_id=867906783]
+script = ExtResource("1_delyj")
+
+[node name="GameplayHUD" parent="." instance=ExtResource("5_ghud")]
+
+[node name="AskDialogueUI" parent="." instance=ExtResource("6_ask")]
+
+[node name="StoryInterfacesUI" parent="." instance=ExtResource("7_story")]
+
+[node name="InventoryUI" parent="." unique_id=306999746 instance=ExtResource("2_inv")]
+
+[node name="CameraBagUI" parent="." instance=ExtResource("3_cbag")]
+
+[node name="CodexUI" parent="." instance=ExtResource("4_codex")]

@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://dvgs6lm8gqoc4"]
+
+[ext_resource type="Script" uid="uid://cr2sg3as7hd86" path="res://scenes/book_memory.gd" id="1_820lv"]
+[ext_resource type="Texture2D" uid="uid://c51llh3in3tqv" path="res://assets/ui/Mhistory/inventory2.png" id="2_820lv"]
+[ext_resource type="Texture2D" uid="uid://eijb7c3sfv7" path="res://assets/ui/Mhistory/Memory1.png" id="3_eou2d"]
+
+[node name="BookMemory" type="CanvasLayer" unique_id=1773795335]
+script = ExtResource("1_820lv")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=2014619975]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.47058824)
+
+[node name="Inventory" type="Sprite2D" parent="." unique_id=1618591189]
+texture_filter = 1
+position = Vector2(620, 403)
+scale = Vector2(2.162, 2.03)
+texture = ExtResource("2_820lv")
+
+[node name="ItemGrid" type="GridContainer" parent="Inventory" unique_id=1777151477]
+offset_left = -169.28769
+offset_top = -86.206894
+offset_right = 185.47644
+offset_bottom = 113.79314
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 6
+
+[node name="BagButton" type="TextureButton" parent="." unique_id=1812619548]
+texture_filter = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -250.0
+offset_top = 5.0
+offset_right = 250.0
+offset_bottom = 405.0
+grow_horizontal = 0
+scale = Vector2(0.15, 0.15)
+texture_normal = ExtResource("3_eou2d")
+
+[node name="InventoryRoot" type="Control" parent="." unique_id=1626676422]
+layout_mode = 3
+anchor_left = 0.347
+anchor_top = 0.286
+anchor_right = 0.347
+anchor_bottom = 0.286
+offset_left = -445.16
+offset_top = -204.92001
+offset_right = -404.16
+offset_bottom = -165.92001
+
+[node name="ActiveItemGrid" type="GridContainer" parent="InventoryRoot" unique_id=841600003]
+layout_mode = 0
+offset_left = 252.0
+offset_top = 220.0
+offset_right = 1008.0
+offset_bottom = 629.0
+theme_override_constants/h_separation = 62
+theme_override_constants/v_separation = 62
+columns = 6
+
+[node name="ItemIcon" type="TextureRect" parent="InventoryRoot" unique_id=550798489]
+layout_mode = 0
+offset_left = 21.00003
+offset_top = 245.99998
+offset_right = 746.0001
+offset_bottom = 1141.0
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("3_eou2d")

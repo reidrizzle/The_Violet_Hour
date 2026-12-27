@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/story_interfaces_ui.gd" id="1_si"]
+
+[node name="StoryInterfacesUI" type="CanvasLayer"]
+layer = 30
+script = ExtResource("1_si")

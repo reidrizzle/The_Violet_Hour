@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/camera_bag_ui.gd" id="1_cb_script"]
+
+[node name="CameraBagUI" type="CanvasLayer"]
+layer = 22
+script = ExtResource("1_cb_script")

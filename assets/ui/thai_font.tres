@@ -1,0 +1,7 @@
+[gd_resource type="SystemFont" format=3]
+
+[resource]
+font_names = PackedStringArray("Leelawadee UI", "Tahoma", "Noto Sans Thai", "Segoe UI", "Arial")
+antialiasing = 1
+subpixel_positioning = 1
+oversampling = 2.0

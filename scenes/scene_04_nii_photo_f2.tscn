@@ -1,0 +1,517 @@
+[gd_scene format=3 uid="uid://sa3hgicuqpsi"]
+
+[ext_resource type="Script" uid="uid://c2u2jshnjlf5" path="res://scripts/scene_04_nii_photo_f2.gd" id="1_f2_script"]
+[ext_resource type="Texture2D" uid="uid://btgdnyi0e0uva" path="res://new_scenes/4.jpeg" id="2_f2_bg"]
+[ext_resource type="PackedScene" uid="uid://howcjwbrln0m" path="res://scenes/player.tscn" id="3_player_scene"]
+[ext_resource type="Shader" uid="uid://bjn3ito4xl84j" path="res://shaders/vignette.gdshader" id="4_vignette_shader"]
+[ext_resource type="AudioStream" uid="uid://b5mxp8ca30seg" path="res://assets/audio/ambience/ambient_breeze_station.wav" id="5_breeze_wav"]
+[ext_resource type="Script" uid="uid://bdu0ljxl85iiw" path="res://scripts/inspect_hotspot.gd" id="6_hotspot_script"]
+[ext_resource type="Script" path="res://scripts/ghost_apparition.gd" id="11_ghost_script"]
+[ext_resource type="SystemFont" path="res://assets/ui/thai_font.tres" id="7_thai_font"]
+[ext_resource type="AudioStream" uid="uid://cgoexldln0hwm" path="res://assets/audio/sfx/stairs_wood_step.wav" id="8_stair_wav"]
+[ext_resource type="Script" uid="uid://bwlhpm6rpksng" path="res://scripts/scene_portal_zone.gd" id="9_portal_script"]
+[ext_resource type="Script" uid="uid://dhcavl2vuflvd" path="res://scenes/clock_label.gd" id="10_2tko7"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_side"]
+size = Vector2(280, 599)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_horiz"]
+size = Vector2(2800, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_portal_edge"]
+size = Vector2(76, 360)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt_bg"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.06, 0.05, 0.05, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.74, 0.58, 0.55)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keycap_bg"]
+content_margin_left = 6.0
+content_margin_top = 1.0
+content_margin_right = 6.0
+content_margin_bottom = 1.0
+bg_color = Color(0.14, 0.11, 0.1, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.84, 0.7, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt_key"]
+font = ExtResource("7_thai_font")
+font_size = 13
+font_color = Color(0.98, 0.94, 0.86, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt_text"]
+font = ExtResource("7_thai_font")
+font_size = 15
+font_color = Color(0.96, 0.93, 0.87, 1)
+outline_size = 2
+outline_color = Color(0.03, 0.02, 0.02, 0.9)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("4_vignette_shader")
+shader_parameter/intensity = 0.36
+shader_parameter/softness = 0.56
+shader_parameter/vignette_color = Color(0.04, 0.025, 0.03, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_controls_bg"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.06, 0.05, 0.05, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8, 0.7, 0.56, 0.38)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="LabelSettings" id="LabelSettings_controls"]
+font = ExtResource("7_thai_font")
+font_size = 14
+font_color = Color(0.95, 0.91, 0.84, 0.96)
+outline_size = 2
+outline_color = Color(0.03, 0.02, 0.02, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_obs_bg"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.04, 0.04, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.71, 0.55, 0.45)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="LabelSettings" id="LabelSettings_obs_speaker"]
+font = ExtResource("7_thai_font")
+font_size = 14
+font_color = Color(0.92, 0.78, 0.52, 0.96)
+
+[sub_resource type="LabelSettings" id="LabelSettings_obs_line"]
+font = ExtResource("7_thai_font")
+font_size = 18
+font_color = Color(0.97, 0.95, 0.9, 1)
+outline_size = 2
+outline_color = Color(0.03, 0.02, 0.02, 0.95)
+
+[sub_resource type="LabelSettings" id="LabelSettings_obs_hint"]
+font = ExtResource("7_thai_font")
+font_size = 13
+font_color = Color(0.84, 0.76, 0.62, 0.9)
+
+[node name="Scene04NiiPhotoF2" type="Node2D" unique_id=31865240]
+script = ExtResource("1_f2_script")
+is_indoor_scene = true
+always_dark_flashlight_allowed = true
+
+[node name="Background" type="Sprite2D" parent="." unique_id=1668548947]
+z_index = -10
+texture_filter = 2
+texture = ExtResource("2_f2_bg")
+centered = false
+
+[node name="RoomGlow" type="Node2D" parent="." unique_id=1313919651]
+z_index = -5
+material = SubResource("CanvasItemMaterial_add")
+
+[node name="WindowSunlightShaft" type="Polygon2D" parent="RoomGlow" unique_id=1054006313]
+use_parent_material = true
+color = Color(1, 0.82, 0.52, 0.042)
+polygon = PackedVector2Array(1815, 535, 2045, 535, 2320, 1215, 1790, 1215)
+
+[node name="BreezeMotes" type="CPUParticles2D" parent="." unique_id=193092280]
+z_index = 4
+position = Vector2(1880, 820)
+amount = 24
+lifetime = 11.0
+preprocess = 5.0
+emission_shape = 3
+emission_rect_extents = Vector2(540, 320)
+direction = Vector2(0.85, 0.12)
+spread = 20.0
+gravity = Vector2(0, 0.9)
+initial_velocity_min = 7.0
+initial_velocity_max = 16.0
+scale_amount_min = 1.5
+scale_amount_max = 3.0
+color = Color(1, 0.9, 0.62, 0.36)
+
+[node name="RoomBounds" type="StaticBody2D" parent="." unique_id=158423530]
+
+[node name="WallLeft" type="CollisionShape2D" parent="RoomBounds" unique_id=1293517085]
+position = Vector2(0, 1215)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="WallRight" type="CollisionShape2D" parent="RoomBounds" unique_id=1102950926]
+position = Vector2(2580, 1125.5)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="WallTop" type="CollisionShape2D" parent="RoomBounds" unique_id=1151830779]
+position = Vector2(1348, 1156)
+shape = SubResource("RectangleShape2D_wall_horiz")
+
+[node name="WallBottom" type="CollisionShape2D" parent="RoomBounds" unique_id=970261152]
+position = Vector2(1344, 1320)
+shape = SubResource("RectangleShape2D_wall_horiz")
+
+[node name="Stage" type="Node2D" parent="." unique_id=2043405627]
+y_sort_enabled = true
+
+[node name="Player" parent="Stage" unique_id=740123870 instance=ExtResource("3_player_scene")]
+position = Vector2(290, 1215)
+walk_speed = 340.0
+acceleration = 3200.0
+friction = 3800.0
+walk_bounds = Rect2(60, 1185, 2560, 65)
+camera_zoom = Vector2(0.5, 0.5)
+camera_look_ahead_x = 85.0
+camera_base_offset_y = -480.0
+camera_limit_rect = Rect2i(0, 0, 2688, 1512)
+character_visual_scale = 1.75
+stride_cycle_pixels = 294.0
+
+[node name="Portals" type="Node2D" parent="." unique_id=2012747291]
+
+[node name="PortalStairsFloor1" type="Area2D" parent="Portals" unique_id=488047626]
+position = Vector2(65, 1215)
+script = ExtResource("9_portal_script")
+target_scene_path = "res://scenes/scene_03_nii_photo_f1.tscn"
+target_spawn_pos = Vector2(2330, 1340)
+target_face_right = false
+portal_sfx = ExtResource("8_stair_wav")
+required_walk_dir_x = -1
+require_interact = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Portals/PortalStairsFloor1" unique_id=309141660]
+shape = SubResource("RectangleShape2D_portal_edge")
+
+[node name="PortalStairsFloor3" type="Area2D" parent="Portals" unique_id=650183752]
+position = Vector2(2590, 1215)
+script = ExtResource("9_portal_script")
+target_scene_path = "res://scenes/scene_05_nii_photo_f3.tscn"
+target_spawn_pos = Vector2(315, 1345)
+portal_sfx = ExtResource("8_stair_wav")
+required_walk_dir_x = 1
+require_interact = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Portals/PortalStairsFloor3" unique_id=683136796]
+shape = SubResource("RectangleShape2D_portal_edge")
+
+[node name="AudioAmbience" type="Node2D" parent="." unique_id=1674687485]
+
+[node name="BreezeBedPlayer" type="AudioStreamPlayer" parent="AudioAmbience" unique_id=739493084]
+stream = ExtResource("5_breeze_wav")
+volume_db = -24.0
+autoplay = true
+bus = &"Ambience"
+
+[node name="UIInteractPlayer" type="AudioStreamPlayer" parent="AudioAmbience" unique_id=1176399032]
+volume_db = -10.0
+bus = &"SFX"
+
+[node name="HotspotSFXPlayer" type="AudioStreamPlayer2D" parent="AudioAmbience" unique_id=538224034]
+volume_db = -9.0
+max_distance = 1600.0
+bus = &"SFX"
+
+[node name="Interactables" type="Node2D" parent="." unique_id=1178038184]
+
+[node name="StairsDownFloor1" type="Node2D" parent="Interactables" unique_id=817647641]
+position = Vector2(185, 1215)
+script = ExtResource("6_hotspot_script")
+hotspot_id = "stairs_down_floor1"
+prompt_label = "ลงบันไดไปชั้น 1"
+interaction_radius = 125.0
+prompt_offset = Vector2(35, -510)
+inspect_sfx = ExtResource("8_stair_wav")
+target_scene_path = "res://scenes/scene_03_nii_photo_f1.tscn"
+target_spawn_pos = Vector2(2330, 1340)
+target_face_right = false
+
+[node name="FilmDevelopingLab" type="Node2D" parent="Interactables" unique_id=560788022]
+position = Vector2(960, 1215)
+script = ExtResource("6_hotspot_script")
+hotspot_id = "film_developing_lab"
+prompt_label = "ดูโต๊ะล้างฟิล์มชั้น 2"
+interaction_radius = 190.0
+prompt_offset = Vector2(0, -520)
+observation_lines = PackedStringArray("โต๊ะไฟส่องฟิล์มกับแถวเนกาทีฟที่แขวนตากไว้กลางห้องล้างฟิล์มชั้น 2", "ในกระเป๋าผมยังมีฟิล์มม้วนเก่าที่พกไว้ตลอดห้าปี... บางอย่างถ้าไม่ยอมล้างออกมาดู ก็จะไม่มีวันรู้เลยว่ามันเบลอ หรือชัดมาตั้งแต่แรก")
+
+[node name="BedroomAndIncense" type="Node2D" parent="Interactables" unique_id=225662686]
+position = Vector2(1920, 1215)
+script = ExtResource("6_hotspot_script")
+hotspot_id = "bedroom_and_incense"
+prompt_label = "ดูห้องนอนและกระถางธูป"
+interaction_radius = 190.0
+prompt_offset = Vector2(0, -510)
+observation_lines = PackedStringArray("ควันธูปจางๆ ลอยอยู่หน้าเตียงข้างหน้าต่างที่เปิดรับแสงเย็นและวิทยุเทปเก่า", "เสียงแม่เคยบอกว่าห้ามเปิดประตูห้องมืดชั้น 3 แต่กลิ่นธูปกลับลอยลงมาถึงชั้นนี้")
+
+[node name="StairsUpFloor3" type="Node2D" parent="Interactables" unique_id=203241814]
+position = Vector2(2435, 1215)
+script = ExtResource("6_hotspot_script")
+hotspot_id = "stairs_up_floor3"
+prompt_label = "ขึ้นบันไดไปชั้น 3"
+prompt_offset = Vector2(-45, -520)
+inspect_sfx = ExtResource("8_stair_wav")
+target_scene_path = "res://scenes/scene_05_nii_photo_f3.tscn"
+target_spawn_pos = Vector2(315, 1345)
+
+[node name="Handwriting05_FilmEnvelope" type="Node2D" parent="Interactables"]
+position = Vector2(860, 1215)
+script = ExtResource("6_hotspot_script")
+hotspot_id = "hw_05"
+prompt_label = "เก็บลายมือ #5 (ซองฟิล์ม)"
+interaction_radius = 120.0
+prompt_offset = Vector2(0, -480)
+observation_lines = PackedStringArray("ซองฟิล์มบนโต๊ะไฟที่ปริมช่วยแม่เขียนบันทึกไว้")
+reward_type = "handwriting"
+reward_id = "HW5"
+reward_name = "#5 ซองฟิล์มโต๊ะไฟ"
+one_time_pickup = true
+
+[node name="PickupFilm_R4_Prim" type="Node2D" parent="Interactables"]
+position = Vector2(1040, 1215)
+script = ExtResource("6_hotspot_script")
+hotspot_id = "film_r4"
+prompt_label = "หยิบม้วนฟิล์มของปริม (R4)"
+interaction_radius = 120.0
+prompt_offset = Vector2(0, -480)
+observation_lines = PackedStringArray("ม้วนฟิล์ม R4 ในกล่องรอล้างข้างโต๊ะไฟ (ลุงชิตเก็บจากกล้องปริมไว้ให้)")
+reward_type = "film_roll"
+reward_id = "R4"
+one_time_pickup = true
+show_world_sprite = true
+
+[node name="PickupHerb_H4_Lab" type="Node2D" parent="Interactables"]
+position = Vector2(1120, 1215)
+script = ExtResource("6_hotspot_script")
+hotspot_id = "herb_h4"
+prompt_label = "เก็บสมุนไพรรมควัน (H4)"
+interaction_radius = 120.0
+prompt_offset = Vector2(0, -480)
+observation_lines = PackedStringArray("สมุนไพรรมควันวางอยู่ข้างโต๊ะล้างฟิล์ม")
+reward_type = "item"
+reward_id = "H4"
+reward_name = "สมุนไพรรมควัน"
+reward_desc = "สมุนไพรแห้งกลิ่นอุ่น ใช้สูดดมเพื่อฟื้นค่าสติ +33% ต่อชิ้น"
+one_time_pickup = true
+show_world_sprite = true
+
+[node name="Handwriting06_PrimNotebook" type="Node2D" parent="Interactables"]
+position = Vector2(1760, 1215)
+script = ExtResource("6_hotspot_script")
+hotspot_id = "hw_06"
+prompt_label = "เก็บลายมือ #6 (สมุดเรียนปริม)"
+interaction_radius = 120.0
+prompt_offset = Vector2(0, -480)
+observation_lines = PackedStringArray("สมุดเรียนเก่าของปริม เก็บตัวอย่างลายมือครบแล้ว")
+reward_type = "handwriting"
+reward_id = "HW6"
+reward_name = "#6 สมุดเรียนปริม"
+one_time_pickup = true
+
+[node name="MemorySpot_F08_SketchFirstPage" type="Node2D" parent="Interactables"]
+position = Vector2(1840, 1215)
+script = ExtResource("6_hotspot_script")
+hotspot_id = "spot_f08"
+prompt_label = "ถ่ายความทรงจำ F08 (หน้านิทานแรก)"
+interaction_radius = 120.0
+prompt_offset = Vector2(0, -480)
+observation_lines = PackedStringArray("สมุดสเก็ตช์เก่าในห้องปริม หน้าแรกของนิทานที่เธอตั้งใจวาดให้พี่ชาย")
+reward_type = "memory"
+reward_id = "M08"
+one_time_pickup = true
+
+[node name="MemorySpot_F09_Stairwell" type="Node2D" parent="Interactables"]
+position = Vector2(2340, 1215)
+script = ExtResource("6_hotspot_script")
+hotspot_id = "spot_f09"
+prompt_label = "ถ่ายความทรงจำ F09 (ช่องบันได)"
+interaction_radius = 120.0
+prompt_offset = Vector2(0, -480)
+observation_lines = PackedStringArray("เงาพร่าที่ต้นเสียงฝีเท้าบริเวณช่องบันไดขึ้นชั้น 3")
+reward_type = "memory"
+reward_id = "M09"
+one_time_pickup = true
+
+[node name="TapeRepairTable" type="Node2D" parent="Interactables"]
+position = Vector2(1240, 1215)
+script = ExtResource("6_hotspot_script")
+hotspot_id = "tape_repair_table"
+prompt_label = "โต๊ะซ่อมเทป (ซ่อมเทป T1)"
+interaction_radius = 120.0
+prompt_offset = Vector2(0, -480)
+observation_lines = PackedStringArray("โต๊ะซ่อมเทปข้างโต๊ะไฟ — ใช้ซ่อมเทปข้อความตอบรับ T1 ในเช้าวันที่ 3")
+
+[node name="Ghost_StairwellShadow" type="Node2D" parent="Interactables"]
+position = Vector2(2385, 1215)
+script = ExtResource("11_ghost_script")
+hotspot_id = "ghost_stairwell"
+prompt_label = "ตรวจสอบเงาพร่าที่ช่องบันได"
+interaction_radius = 125.0
+prompt_offset = Vector2(0, -500)
+ghost_speaker = "แม่ณี"
+ghost_line = "ปั้น กินข้าวสิลูก..."
+is_actual_ghost = true
+only_at_night = true
+
+[node name="WorldPrompt" type="Node2D" parent="." unique_id=1689656829]
+visible = false
+z_index = 20
+scale = Vector2(1.85, 1.85)
+
+[node name="PromptPanel" type="PanelContainer" parent="WorldPrompt" unique_id=1035140441]
+offset_left = -80.0
+offset_top = -18.0
+offset_right = 80.0
+offset_bottom = 18.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_prompt_bg")
+
+[node name="Margin" type="MarginContainer" parent="WorldPrompt/PromptPanel" unique_id=585552445]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="WorldPrompt/PromptPanel/Margin" unique_id=304199187]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="KeyBadge" type="PanelContainer" parent="WorldPrompt/PromptPanel/Margin/Row" unique_id=546513441]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keycap_bg")
+
+[node name="KeyLabel" type="Label" parent="WorldPrompt/PromptPanel/Margin/Row/KeyBadge" unique_id=1300136971]
+layout_mode = 2
+text = "E"
+label_settings = SubResource("LabelSettings_prompt_key")
+
+[node name="PromptTextLabel" type="Label" parent="WorldPrompt/PromptPanel/Margin/Row" unique_id=1836582828]
+layout_mode = 2
+text = "สำรวจ"
+label_settings = SubResource("LabelSettings_prompt_text")
+
+[node name="AtmosphereLayer" type="CanvasLayer" parent="." unique_id=1685719610]
+layer = 5
+
+[node name="VignetteOverlay" type="ColorRect" parent="AtmosphereLayer" unique_id=1457835071]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1161028894]
+layer = 10
+
+[node name="ControlsMargin" type="MarginContainer" parent="HUD" unique_id=55719229]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -54.0
+offset_right = 460.0
+grow_vertical = 0
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="ControlsPanel" type="PanelContainer" parent="HUD/ControlsMargin" unique_id=631134991]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+theme_override_styles/panel = SubResource("StyleBoxFlat_controls_bg")
+
+[node name="ControlsLabel" type="Label" parent="HUD/ControlsMargin/ControlsPanel" unique_id=1086529252]
+layout_mode = 2
+text = "[A / D] เดิน   [W / S] ขึ้น-ลง   [Shift] เดินไว   [E] สำรวจ"
+label_settings = SubResource("LabelSettings_controls")
+
+[node name="ObservationLayer" type="CanvasLayer" parent="." unique_id=1366541216]
+layer = 12
+
+[node name="ObservationBox" type="PanelContainer" parent="ObservationLayer" unique_id=1093832101]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -146.0
+offset_right = 360.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_obs_bg")
+
+[node name="Margin" type="MarginContainer" parent="ObservationLayer/ObservationBox" unique_id=300786354]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="ObservationLayer/ObservationBox/Margin" unique_id=1679935003]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SpeakerLabel" type="Label" parent="ObservationLayer/ObservationBox/Margin/VBox" unique_id=1252514273]
+layout_mode = 2
+text = "ปั้น"
+label_settings = SubResource("LabelSettings_obs_speaker")
+
+[node name="LineLabel" type="Label" parent="ObservationLayer/ObservationBox/Margin/VBox" unique_id=86480352]
+layout_mode = 2
+size_flags_vertical = 3
+label_settings = SubResource("LabelSettings_obs_line")
+autowrap_mode = 3
+
+[node name="ContinueHint" type="Label" parent="ObservationLayer/ObservationBox/Margin/VBox" unique_id=914273883]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "[E] อ่านต่อ"
+label_settings = SubResource("LabelSettings_obs_hint")
+
+[node name="ClockHUD" type="CanvasLayer" parent="." unique_id=103581778]
+
+[node name="ClockLabel" type="Label" parent="ClockHUD" unique_id=1480038504]
+offset_left = 18.0
+offset_top = 14.0
+offset_right = 110.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.96, 0.92, 0.84, 0.96)
+theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.02, 0.92)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("7_thai_font")
+theme_override_font_sizes/font_size = 22
+text = "17:30"
+script = ExtResource("10_2tko7")
