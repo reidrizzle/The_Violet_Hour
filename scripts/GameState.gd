@@ -889,3 +889,107 @@ func compute_ending() -> Dictionary:
 				"ผ่านกระจกรถไฟ เฟรมที่ 36 จับภาพชานชาลาที่ห่างออกไป... และแสงไฟสีแดงหลังหน้าต่างชั้น 3 ที่ยังคงสว่างอยู่",
 			]),
 		}
+
+
+const SAVE_PATH: String = "user://violet_hour_save.json"
+
+
+func has_checkpoint_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+func save_checkpoint(scene_path: String = "res://scenes/scene_03_nii_photo_f1.tscn") -> bool:
+	var item_ids: Array[String] = []
+	for slot in _inventory_slots:
+		var sid := str(slot.get("id", ""))
+		if sid == "herb":
+			for k in collected_herb_ids.keys():
+				item_ids.append(str(k))
+		elif sid != "film_box" and not sid.is_empty():
+			item_ids.append(sid)
+
+	var roll_statuses: Dictionary = {}
+	for rid in film_rolls.keys():
+		roll_statuses[rid] = str(film_rolls[rid].get("status", "uncollected"))
+
+	var mem_ids: Array[String] = []
+	for m in _book_memory_items:
+		mem_ids.append(str(m.get("id", "")))
+
+	var ev_ids: Array[String] = []
+	for e in _evidence_items:
+		ev_ids.append(str(e.get("id", "")))
+
+	var hw_ids: Array[String] = []
+	for h in _handwriting_items:
+		hw_ids.append(str(h.get("id", "")))
+
+	var data := {
+		"scene_path": scene_path,
+		"current_day": current_day,
+		"day_phase": day_phase,
+		"sanity": sanity,
+		"name_gauge": name_gauge,
+		"score_dinner": score_dinner,
+		"score_handwriting": score_handwriting,
+		"used_free_frames": used_free_frames,
+		"story_flags": story_flags,
+		"item_ids": item_ids,
+		"roll_statuses": roll_statuses,
+		"mem_ids": mem_ids,
+		"ev_ids": ev_ids,
+		"hw_ids": hw_ids,
+	}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(data))
+	f.close()
+	status_message_requested.emit("บันทึกความคืบหน้าอัตโนมัติ (Checkpoint)")
+	return true
+
+
+func load_checkpoint() -> String:
+	if not has_checkpoint_save():
+		return ""
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return ""
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if not (parsed is Dictionary):
+		return ""
+	var data: Dictionary = parsed as Dictionary
+
+	current_day = int(data.get("current_day", 3))
+	day_phase = str(data.get("day_phase", "waiting_hour"))
+	sanity = float(data.get("sanity", 66.0))
+	name_gauge = int(data.get("name_gauge", 3))
+	score_dinner = int(data.get("score_dinner", 0))
+	score_handwriting = int(data.get("score_handwriting", 0))
+	used_free_frames = int(data.get("used_free_frames", 0))
+	if data.get("story_flags", {}) is Dictionary:
+		story_flags = (data["story_flags"] as Dictionary).duplicate(true)
+
+	_inventory_slots.clear()
+	collected_herb_ids.clear()
+	var roll_statuses: Dictionary = data.get("roll_statuses", {})
+	for rid in roll_statuses.keys():
+		if film_rolls.has(rid):
+			film_rolls[rid]["status"] = str(roll_statuses[rid])
+	_sync_film_box_slot(false)
+
+	for iid in data.get("item_ids", []):
+		add_item({"id": str(iid)})
+	for mid in data.get("mem_ids", []):
+		unlock_memory_by_id(str(mid))
+	for eid in data.get("ev_ids", []):
+		unlock_evidence_by_id(str(eid))
+	for hid in data.get("hw_ids", []):
+		add_handwriting(str(hid))
+
+	set_day_phase(current_day, day_phase, 20.5)
+	inventory_changed.emit()
+	sanity_changed.emit(sanity, 0.0)
+	name_gauge_changed.emit(name_gauge)
+	return str(data.get("scene_path", "res://scenes/scene_03_nii_photo_f1.tscn"))

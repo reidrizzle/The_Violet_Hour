@@ -297,6 +297,8 @@ func _on_i2_confess(did_confess: bool) -> void:
 		gs.reset_name_gauge()
 		gs.restore_sanity(66.0 - gs.sanity if gs.sanity < 66.0 else 0.0)
 		gs.set_day_phase(3, "waiting_hour", 20.5)
+		if gs.has_method("save_checkpoint"):
+			gs.save_checkpoint("res://scenes/scene_03_nii_photo_f1.tscn")
 		_hide_all()
 		i2_completed.emit()
 	)

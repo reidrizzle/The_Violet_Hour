@@ -132,6 +132,11 @@ func _trigger_camera_capture() -> void:
 		return
 
 	if _active_hotspot != null and _active_hotspot.reward_type == "memory" and _active_hotspot.active:
+		if _active_hotspot.is_locked():
+			if gui != null and gui.has_method("show_status_toast"):
+				gui.show_status_toast(_active_hotspot.get_locked_reason())
+			_play_ui_sfx(UI_PROMPT_TICK, -11.0, 0.85)
+			return
 		var reward_msg := _active_hotspot.grant_reward()
 		_trigger_camera_shutter_flash()
 		if not reward_msg.is_empty() and gui != null and gui.has_method("show_status_toast"):
@@ -164,6 +169,12 @@ func trigger_interact() -> void:
 			npc_node.start_dialogue()
 		return
 	if _active_hotspot == null:
+		return
+	if _active_hotspot.is_locked():
+		var gui := get_node_or_null("/root/GlobalUi")
+		if gui != null and gui.has_method("show_status_toast"):
+			gui.show_status_toast(_active_hotspot.get_locked_reason())
+		_play_ui_sfx(UI_PROMPT_TICK, -11.0, 0.85)
 		return
 	if _active_hotspot.is_door_transition():
 		_enter_door_hotspot(_active_hotspot)

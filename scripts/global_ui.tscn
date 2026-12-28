@@ -11,14 +11,14 @@
 [node name="GlobalUI" type="Node" unique_id=867906783]
 script = ExtResource("1_delyj")
 
-[node name="GameplayHUD" parent="." instance=ExtResource("5_ghud")]
+[node name="GameplayHUD" parent="." unique_id=1914425931 instance=ExtResource("5_ghud")]
 
-[node name="AskDialogueUI" parent="." instance=ExtResource("6_ask")]
+[node name="AskDialogueUI" parent="." unique_id=798711850 instance=ExtResource("6_ask")]
 
-[node name="StoryInterfacesUI" parent="." instance=ExtResource("7_story")]
+[node name="StoryInterfacesUI" parent="." unique_id=2146342251 instance=ExtResource("7_story")]
 
 [node name="InventoryUI" parent="." unique_id=306999746 instance=ExtResource("2_inv")]
 
-[node name="CameraBagUI" parent="." instance=ExtResource("3_cbag")]
+[node name="CameraBagUI" parent="." unique_id=756557551 instance=ExtResource("3_cbag")]
 
-[node name="CodexUI" parent="." instance=ExtResource("4_codex")]
+[node name="CodexUI" parent="." unique_id=1322440816 instance=ExtResource("4_codex")]

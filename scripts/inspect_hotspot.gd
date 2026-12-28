@@ -30,6 +30,34 @@ extends Node2D
 var _world_sprite: Sprite2D = null
 
 
+@export_group("Day & Item Lock (Pacing)")
+@export var min_day_required: int = 1
+@export var required_item_id: String = ""
+@export var locked_message: String = ""
+
+
+func is_locked() -> bool:
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null:
+		return false
+	if int(gs.current_day) < min_day_required:
+		return true
+	if not required_item_id.is_empty() and not gs.has_item(required_item_id):
+		return true
+	return false
+
+
+func get_locked_reason() -> String:
+	if not locked_message.is_empty():
+		return locked_message
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and int(gs.current_day) < min_day_required:
+		return "ยังไม่สามารถเข้าถึงได้ในวันนี้ (เปิดวันที่ %d)" % min_day_required
+	if not required_item_id.is_empty():
+		return "ล็อกอยู่ — ต้องใช้ %s" % required_item_id
+	return "ยังไม่สามารถใช้งานได้ในตอนนี้"
+
+
 func _ready() -> void:
 	if one_time_pickup and not reward_id.is_empty() and _is_already_collected():
 		active = false

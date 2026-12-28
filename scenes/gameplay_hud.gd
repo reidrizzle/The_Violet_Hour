@@ -2,6 +2,12 @@ extends CanvasLayer
 
 const SFX_LENS_UP: AudioStream = preload("res://assets/audio/sfx/cloth_camera_01.wav")
 const SFX_LENS_DOWN: AudioStream = preload("res://assets/audio/sfx/cloth_camera_02.wav")
+const CREEPY_CUES: Array[Dictionary] = [
+	{"caption": "[เสียงฝีเท้าบนชั้น 3 →]", "stream": preload("res://assets/audio/sfx/stairs_wood_step.wav")},
+	{"caption": "[เสียงหลังคาสังกะสีลั่น ←]", "stream": preload("res://assets/audio/sfx/tin_roof_tick_01.wav")},
+	{"caption": "[เสียงกริ่งแว่วตามลม ←]", "stream": preload("res://assets/audio/sfx/station_bell_breeze.wav")},
+	{"caption": "[เสียงหวูดรถไฟไกลๆ →]", "stream": preload("res://assets/audio/sfx/distant_train_pass.wav")},
+]
 
 var _hud_panel: PanelContainer
 var _day_lbl: Label
@@ -17,6 +23,9 @@ var _sfx_player: AudioStreamPlayer
 
 var _dark_drain_timer: float = 0.0
 var _hallucination_time: float = 0.0
+var _creepy_cue_timer: float = 9.0
+var _caption_lbl: Label
+var _caption_tween: Tween = null
 
 
 func _ready() -> void:
@@ -139,6 +148,22 @@ func _build_ui() -> void:
 	VioletUITheme.style_label(_ghost_step_lbl, 11, VioletUITheme.COL_TEXT_WARN)
 	row2.add_child(_ghost_step_lbl)
 
+	# Bottom-center Sound Caption (GDD 8.2: gray italic bracketed cues)
+	_caption_lbl = Label.new()
+	_caption_lbl.anchor_left = 0.5
+	_caption_lbl.anchor_right = 0.5
+	_caption_lbl.anchor_top = 1.0
+	_caption_lbl.anchor_bottom = 1.0
+	_caption_lbl.offset_left = -220.0
+	_caption_lbl.offset_right = 220.0
+	_caption_lbl.offset_top = -126.0
+	_caption_lbl.offset_bottom = -104.0
+	_caption_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_caption_lbl.visible = false
+	_caption_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	VioletUITheme.style_label(_caption_lbl, 12, Color(0.78, 0.76, 0.74, 0.88))
+	add_child(_caption_lbl)
+
 
 func _connect_signals() -> void:
 	var gs := get_node_or_null("/root/GameState")
@@ -154,6 +179,12 @@ func _refresh_hud_any(_a: Variant = null, _b: Variant = null) -> void:
 
 
 func _process(delta: float) -> void:
+	var cur := get_tree().current_scene
+	var on_title := cur != null and cur.name == "TitleScreen"
+	if _hud_panel != null:
+		_hud_panel.visible = not on_title
+	if on_title:
+		return
 	_handle_camera_hold_input()
 	_update_sanity_drain_and_fx(delta)
 
@@ -214,6 +245,36 @@ func _update_sanity_drain_and_fx(delta: float) -> void:
 		_hallucination_rect.color.a = 0.14 + 0.08 * sin(_hallucination_time * 3.1)
 	else:
 		_hallucination_rect.color.a = 0.24 + 0.12 * sin(_hallucination_time * 5.2)
+
+	if lvl >= 1 and str(gs.climax_stage) != "C" and not bool(gs.dialogue_active):
+		_creepy_cue_timer -= delta
+		if _creepy_cue_timer <= 0.0:
+			_creepy_cue_timer = 14.0 if lvl == 1 else (9.0 if lvl == 2 else 5.5)
+			_play_random_creepy_cue()
+
+
+func _play_random_creepy_cue() -> void:
+	if CREEPY_CUES.is_empty():
+		return
+	var cue: Dictionary = CREEPY_CUES[randi() % CREEPY_CUES.size()]
+	if _sfx_player != null:
+		_sfx_player.stream = cue["stream"] as AudioStream
+		_sfx_player.pitch_scale = randf_range(0.88, 1.02)
+		_sfx_player.play()
+	if _caption_lbl != null:
+		_caption_lbl.text = str(cue["caption"])
+		_caption_lbl.visible = true
+		_caption_lbl.modulate.a = 0.0
+		if _caption_tween != null and _caption_tween.is_valid():
+			_caption_tween.kill()
+		_caption_tween = create_tween()
+		_caption_tween.tween_property(_caption_lbl, "modulate:a", 1.0, 0.25)
+		_caption_tween.tween_interval(2.0)
+		_caption_tween.tween_property(_caption_lbl, "modulate:a", 0.0, 0.35)
+		_caption_tween.finished.connect(func() -> void:
+			if _caption_lbl != null:
+				_caption_lbl.visible = false
+		)
 
 
 func _refresh_hud() -> void:
