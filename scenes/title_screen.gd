@@ -1,7 +1,7 @@
 extends Control
 
 const TITLE_BG_TEX: Texture2D = preload("res://assets/ui/title_screen.jpg")
-const NEW_GAME_BG_TEX: Texture2D = preload("res://assets/ui/new_game_screen.webp")
+const NEW_GAME_BG_TEX: Texture2D = preload("res://assets/ui/new_game_screen_clean.jpg")
 const FIRST_SCENE: String = "res://scenes/scene_01_station.tscn"
 const SFX_CLICK: AudioStream = preload("res://assets/audio/sfx/ui_advance.wav")
 const SFX_HOVER: AudioStream = preload("res://assets/audio/sfx/ui_prompt_tick.wav")
@@ -352,70 +352,64 @@ func _build_new_game_screen() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_new_game_panel.add_child(bg)
 
-	# Save Slot selector
-	_ng_slot_lbl = _make_ng_value_lbl(0.525, 0.305, 0.850, 0.378, Color(0.95, 0.90, 0.98, 1.0))
-	_make_ng_hitbox(0.525, 0.305, 0.880, 0.378, func() -> void:
+	# Save Slot selector (pixel-measured)
+	_ng_slot_lbl = _make_ng_value_lbl(0.533, 0.311, 0.867, 0.373, Color(0.24, 0.17, 0.27, 1.0), Color(0.95, 0.90, 0.98, 1.0), 11)
+	_make_ng_hitbox(0.528, 0.311, 0.902, 0.376, func() -> void:
 		_ng_slot_idx = (_ng_slot_idx + 1) % 3
 		_refresh_new_game_labels()
 	)
 
-	# Play Mode < >
-	_ng_mode_lbl = _make_ng_value_lbl(0.595, 0.452, 0.808, 0.506, Color(0.96, 0.92, 0.84, 1.0))
-	_make_ng_hitbox(0.556, 0.452, 0.592, 0.506, func() -> void:
+	# Play Mode < > (pixel-measured)
+	_ng_mode_lbl = _make_ng_value_lbl(0.627, 0.478, 0.810, 0.526, Color(0.23, 0.18, 0.15, 1.0), Color(0.96, 0.92, 0.84, 1.0), 11)
+	_make_ng_hitbox(0.594, 0.478, 0.622, 0.526, func() -> void:
 		_ng_mode_idx = (_ng_mode_idx + 1) % 2
 		_refresh_new_game_labels()
 	)
-	_make_ng_hitbox(0.812, 0.452, 0.848, 0.506, func() -> void:
+	_make_ng_hitbox(0.814, 0.478, 0.844, 0.526, func() -> void:
 		_ng_mode_idx = (_ng_mode_idx + 1) % 2
 		_refresh_new_game_labels()
 	)
 
-	# 4 Accessibility rows (< and >)
-	_ng_size_lbl = _make_ng_value_lbl(0.752, 0.658, 0.864, 0.696, Color(0.95, 0.91, 0.84, 1.0))
-	_make_ng_hitbox(0.728, 0.658, 0.750, 0.696, func() -> void: _step_ng_size(-1))
-	_make_ng_hitbox(0.866, 0.658, 0.888, 0.696, func() -> void: _step_ng_size(1))
+	# 4 Accessibility rows (< and >) pixel-measured
+	_ng_size_lbl = _make_ng_value_lbl(0.779, 0.667, 0.884, 0.702, Color(0.25, 0.20, 0.17, 1.0), Color(0.95, 0.91, 0.84, 1.0), 9)
+	_make_ng_hitbox(0.758, 0.667, 0.776, 0.702, func() -> void: _step_ng_size(-1))
+	_make_ng_hitbox(0.886, 0.667, 0.906, 0.702, func() -> void: _step_ng_size(1))
 
-	_ng_speed_lbl = _make_ng_value_lbl(0.752, 0.703, 0.864, 0.741, Color(0.95, 0.91, 0.84, 1.0))
-	_make_ng_hitbox(0.728, 0.703, 0.750, 0.741, func() -> void: _step_ng_speed(-1))
-	_make_ng_hitbox(0.866, 0.703, 0.888, 0.741, func() -> void: _step_ng_speed(1))
+	_ng_speed_lbl = _make_ng_value_lbl(0.779, 0.714, 0.884, 0.749, Color(0.25, 0.20, 0.17, 1.0), Color(0.95, 0.91, 0.84, 1.0), 10)
+	_make_ng_hitbox(0.758, 0.714, 0.776, 0.749, func() -> void: _step_ng_speed(-1))
+	_make_ng_hitbox(0.886, 0.714, 0.906, 0.749, func() -> void: _step_ng_speed(1))
 
-	_ng_opacity_lbl = _make_ng_value_lbl(0.752, 0.748, 0.864, 0.786, Color(0.95, 0.91, 0.84, 1.0))
-	_make_ng_hitbox(0.728, 0.748, 0.750, 0.786, func() -> void: _step_ng_opacity(-1))
-	_make_ng_hitbox(0.866, 0.748, 0.888, 0.786, func() -> void: _step_ng_opacity(1))
+	_ng_opacity_lbl = _make_ng_value_lbl(0.779, 0.762, 0.884, 0.796, Color(0.25, 0.20, 0.17, 1.0), Color(0.95, 0.91, 0.84, 1.0), 10)
+	_make_ng_hitbox(0.758, 0.762, 0.776, 0.796, func() -> void: _step_ng_opacity(-1))
+	_make_ng_hitbox(0.886, 0.762, 0.906, 0.796, func() -> void: _step_ng_opacity(1))
 
-	_ng_flash_lbl = _make_ng_value_lbl(0.752, 0.793, 0.864, 0.831, Color(0.95, 0.91, 0.84, 1.0))
-	_make_ng_hitbox(0.728, 0.793, 0.750, 0.831, func() -> void: _toggle_ng_flash())
-	_make_ng_hitbox(0.866, 0.793, 0.888, 0.831, func() -> void: _toggle_ng_flash())
+	_ng_flash_lbl = _make_ng_value_lbl(0.779, 0.808, 0.884, 0.844, Color(0.25, 0.20, 0.17, 1.0), Color(0.95, 0.91, 0.84, 1.0), 10)
+	_make_ng_hitbox(0.758, 0.808, 0.776, 0.844, func() -> void: _toggle_ng_flash())
+	_make_ng_hitbox(0.886, 0.808, 0.906, 0.844, func() -> void: _toggle_ng_flash())
 
-	# Bottom [ BACK / กลับ ] and [ เริ่มต้นการสืบสวน / BEGIN INVESTIGATION ]
-	_make_ng_hitbox(0.105, 0.875, 0.490, 0.945, func() -> void:
+	# Bottom [ BACK / กลับ ] and [ เริ่มต้นการสืบสวน / BEGIN INVESTIGATION ] (clean no-box hover)
+	_make_ng_hitbox(0.165, 0.892, 0.490, 0.950, func() -> void:
 		_new_game_panel.visible = false
-	)
-	_make_ng_hitbox(0.512, 0.875, 0.895, 0.945, _begin_investigation)
+	, true)
+	_make_ng_hitbox(0.512, 0.892, 0.858, 0.950, _begin_investigation, true)
 	_refresh_new_game_labels()
 
 
-func _make_ng_value_lbl(l: float, t: float, r: float, b: float, col: Color) -> Label:
-	var bg := ColorRect.new()
-	bg.anchor_left = l
-	bg.anchor_top = t
-	bg.anchor_right = r
-	bg.anchor_bottom = b
-	bg.color = Color(0.16, 0.11, 0.16, 0.92)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_new_game_panel.add_child(bg)
-
+func _make_ng_value_lbl(l: float, t: float, r: float, b: float, _bg_col: Color, text_col: Color, font_sz: int = 10) -> Label:
 	var lbl := Label.new()
-	lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lbl.anchor_left = l
+	lbl.anchor_top = t
+	lbl.anchor_right = r
+	lbl.anchor_bottom = b
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	VioletUITheme.style_label(lbl, 10, col)
-	bg.add_child(lbl)
+	VioletUITheme.style_label(lbl, font_sz, text_col)
+	_new_game_panel.add_child(lbl)
 	return lbl
 
 
-func _make_ng_hitbox(l: float, t: float, r: float, b: float, cb: Callable) -> Button:
+func _make_ng_hitbox(l: float, t: float, r: float, b: float, cb: Callable, no_box: bool = false) -> Button:
 	var btn := Button.new()
 	btn.anchor_left = l
 	btn.anchor_top = t
@@ -423,9 +417,31 @@ func _make_ng_hitbox(l: float, t: float, r: float, b: float, cb: Callable) -> Bu
 	btn.anchor_bottom = b
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	btn.add_theme_stylebox_override("hover", VioletUITheme.make_panel_style(Color(0.85, 0.72, 0.95, 0.14), Color(0.92, 0.80, 1.0, 0.75), 1, 3, 0))
-	btn.add_theme_stylebox_override("focus", VioletUITheme.make_panel_style(Color(0.85, 0.72, 0.95, 0.14), Color(0.92, 0.80, 1.0, 0.75), 1, 3, 0))
-	btn.add_theme_stylebox_override("pressed", VioletUITheme.make_panel_style(Color(0.85, 0.72, 0.95, 0.28), Color(1.0, 0.92, 1.0, 0.95), 1, 3, 0))
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	if no_box:
+		btn.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+		btn.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
+		var ind := Label.new()
+		ind.text = "▸"
+		ind.visible = false
+		ind.anchor_top = 0.0
+		ind.anchor_bottom = 1.0
+		ind.offset_left = -16.0
+		ind.offset_right = -2.0
+		ind.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		ind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		VioletUITheme.style_label(ind, 15, Color(0.98, 0.86, 0.56, 1.0))
+		btn.add_child(ind)
+		btn.mouse_entered.connect(func() -> void:
+			ind.visible = true
+			_play_sfx(SFX_HOVER)
+		)
+		btn.mouse_exited.connect(func() -> void:
+			ind.visible = false
+		)
+	else:
+		btn.add_theme_stylebox_override("hover", VioletUITheme.make_panel_style(Color(1.0, 0.94, 0.80, 0.14), Color(0.95, 0.84, 0.62, 0.65), 1, 3, 0))
+		btn.add_theme_stylebox_override("pressed", VioletUITheme.make_panel_style(Color(1.0, 0.94, 0.80, 0.24), Color(1.0, 0.92, 0.72, 0.90), 1, 3, 0))
 	btn.pressed.connect(func() -> void:
 		_play_sfx(SFX_CLICK)
 		cb.call()

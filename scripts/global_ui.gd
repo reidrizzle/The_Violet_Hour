@@ -5,6 +5,7 @@ extends Node
 @onready var codex_ui: Node = get_node_or_null("CodexUI")
 @onready var ask_dialogue_ui: Node = get_node_or_null("AskDialogueUI")
 @onready var story_interfaces_ui: Node = get_node_or_null("StoryInterfacesUI")
+@onready var pause_menu: Node = get_node_or_null("PauseMenu")
 
 var _toast_layer: CanvasLayer
 var _toast_panel: PanelContainer
@@ -22,7 +23,8 @@ func _ready() -> void:
 
 func _build_toast_ui() -> void:
 	_toast_layer = CanvasLayer.new()
-	_toast_layer.layer = 35
+	_toast_layer.layer = 50
+	_toast_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_toast_layer)
 
 	var top_center := Control.new()
@@ -64,6 +66,7 @@ func show_status_toast(message: String) -> void:
 	var fade_t := VioletUITheme.get_anim_duration(0.16, gs)
 	_toast_panel.modulate.a = 0.0
 	_toast_tween = create_tween()
+	_toast_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_toast_tween.tween_property(_toast_panel, "modulate:a", 1.0, fade_t)
 	_toast_tween.tween_interval(2.0)
 	_toast_tween.tween_property(_toast_panel, "modulate:a", 0.0, fade_t)
@@ -117,13 +120,22 @@ func _input(event: InputEvent) -> void:
 				codex_ui.open_tab(0)
 			get_viewport().set_input_as_handled()
 	elif is_esc:
+		var cur := get_tree().current_scene
+		if cur != null and cur.name == "TitleScreen":
+			if _is_ui_open(codex_ui):
+				_close_all()
+				get_viewport().set_input_as_handled()
+			return
 		if _is_ui_open(inventory_ui) or _is_ui_open(camera_bag_ui) or _is_ui_open(codex_ui):
 			_close_all()
+			get_viewport().set_input_as_handled()
+		elif pause_menu != null and pause_menu.has_method("toggle"):
+			pause_menu.toggle()
 			get_viewport().set_input_as_handled()
 
 
 func _any_transitioning() -> bool:
-	for node in [inventory_ui, camera_bag_ui, codex_ui]:
+	for node in [inventory_ui, camera_bag_ui, codex_ui, pause_menu]:
 		if node != null and node.has_method("is_transitioning") and bool(node.is_transitioning()):
 			return true
 	return false
