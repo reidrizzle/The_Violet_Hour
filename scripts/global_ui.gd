@@ -6,6 +6,7 @@ extends Node
 @onready var ask_dialogue_ui: Node = get_node_or_null("AskDialogueUI")
 @onready var story_interfaces_ui: Node = get_node_or_null("StoryInterfacesUI")
 @onready var pause_menu: Node = get_node_or_null("PauseMenu")
+@onready var settings_ui: Node = get_node_or_null("SettingsUI")
 
 var _toast_layer: CanvasLayer
 var _toast_panel: PanelContainer
@@ -120,6 +121,10 @@ func _input(event: InputEvent) -> void:
 				codex_ui.open_tab(0)
 			get_viewport().set_input_as_handled()
 	elif is_esc:
+		if settings_ui != null and settings_ui.has_method("is_open") and bool(settings_ui.is_open()):
+			settings_ui.close()
+			get_viewport().set_input_as_handled()
+			return
 		var cur := get_tree().current_scene
 		if cur != null and cur.name == "TitleScreen":
 			if _is_ui_open(codex_ui):
@@ -201,3 +206,8 @@ func show_ending(ending_data: Dictionary) -> void:
 	_close_all()
 	if story_interfaces_ui != null and story_interfaces_ui.has_method("show_ending"):
 		story_interfaces_ui.show_ending(ending_data)
+
+
+func open_settings() -> void:
+	if settings_ui != null and settings_ui.has_method("open"):
+		settings_ui.open()

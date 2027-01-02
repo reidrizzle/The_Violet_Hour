@@ -583,8 +583,12 @@ func _show_load_modal() -> void:
 
 func _show_settings_modal() -> void:
 	_close_modals()
-	_modal_dimmer.visible = true
-	_settings_panel.visible = true
+	var gui := get_node_or_null("/root/GlobalUi")
+	if gui != null and gui.has_method("open_settings"):
+		gui.open_settings()
+	else:
+		_modal_dimmer.visible = true
+		_settings_panel.visible = true
 
 
 func _show_content_note_modal() -> void:

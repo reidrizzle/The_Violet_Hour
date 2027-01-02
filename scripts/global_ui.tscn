@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/AskDialogueUI.tscn" id="6_ask"]
 [ext_resource type="PackedScene" path="res://scenes/StoryInterfacesUI.tscn" id="7_story"]
 [ext_resource type="PackedScene" path="res://scenes/PauseMenu.tscn" id="8_pause"]
+[ext_resource type="PackedScene" path="res://scenes/SettingsUI.tscn" id="9_settings"]
 
 [node name="GlobalUI" type="Node" unique_id=867906783]
 process_mode = 3
@@ -26,3 +27,5 @@ script = ExtResource("1_delyj")
 [node name="CodexUI" parent="." unique_id=1322440816 instance=ExtResource("4_codex")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
+
+[node name="SettingsUI" parent="." instance=ExtResource("9_settings")]

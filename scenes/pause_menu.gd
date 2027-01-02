@@ -253,8 +253,12 @@ func _animate(opening: bool) -> void:
 
 
 func _open_settings() -> void:
-	_main_panel.visible = false
-	_settings_panel.visible = true
+	var gui := get_node_or_null("/root/GlobalUi")
+	if gui != null and gui.has_method("open_settings"):
+		gui.open_settings()
+	else:
+		_main_panel.visible = false
+		_settings_panel.visible = true
 
 
 func _close_settings() -> void:
